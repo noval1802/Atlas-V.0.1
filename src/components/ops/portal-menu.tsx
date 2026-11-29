@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LayoutGrid, LogOut, Map as MapIcon, Users } from "lucide-react";
+import { Activity, LayoutDashboard, LayoutGrid, LogOut, Map as MapIcon, Users } from "lucide-react";
 import { portalLabel, portalLinks } from "@/lib/ops/access";
 
-const icons = { "/peta": MapIcon, "/operator": LayoutDashboard, "/pengguna": Users } as const;
+const icons = { "/peta": MapIcon, "/operator": LayoutDashboard, "/dashboard": Activity, "/pengguna": Users } as const;
 
 /** Ikon menu portal: halaman yang diizinkan peran (RBAC) plus Keluar. */
 export function PortalMenu({ role, name, className = "" }: { role: string; name?: string; className?: string }) {
@@ -53,7 +53,7 @@ export function PortalMenu({ role, name, className = "" }: { role: string; name?
         aria-controls="portal-menu"
         title="Menu portal"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-[var(--control-border)] bg-black/60 text-[var(--text-heading)] backdrop-blur hover:border-[var(--gold-primary)] hover:text-[var(--gold-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)]"
+        className="ops-btn inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-[var(--control-border)] bg-black/60 text-[var(--text-heading)] backdrop-blur hover:border-[var(--gold-primary)] hover:text-[var(--gold-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)]"
       >
         <LayoutGrid className="h-5 w-5" aria-hidden="true" />
         <span className="sr-only">Menu portal</span>
@@ -63,7 +63,7 @@ export function PortalMenu({ role, name, className = "" }: { role: string; name?
           id="portal-menu"
           role="menu"
           aria-label="Menu portal"
-          className="ops-fade absolute right-0 top-full z-[400] mt-2 w-64 rounded-lg border border-[var(--control-border)] bg-[#0b0b12] p-2 text-[var(--text-heading)] shadow-2xl"
+          className="ops-fade absolute right-0 top-full z-[400] mt-2 w-64 rounded-lg border border-[var(--control-border)] bg-[var(--bg-primary)] p-2 text-[var(--text-heading)] shadow-2xl"
         >
           <p className="px-3 pb-2 pt-1 text-xs text-[var(--text-secondary)]">
             {name ? `${name} · ` : ""}

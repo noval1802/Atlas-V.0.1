@@ -34,6 +34,13 @@ export function classify(
   return 'ok';
 }
 
+export const STATE_COLOR: Record<SourceState, string> = {
+  ok: '#00E676',
+  lambat: '#FFC400',
+  gagal: '#FF5252',
+  nonaktif: 'rgba(255,255,255,0.25)',
+};
+
 /** "baru" · "5 mnt" · "3 jam" · "2 hari" — short enough for the status bar. */
 export function formatAge(ms: number): string {
   const minutes = Math.floor(Math.max(0, ms) / 60_000);
@@ -44,7 +51,7 @@ export function formatAge(ms: number): string {
   return `${Math.floor(hours / 24)} hari`;
 }
 
-const STATE_TEXT: Record<SourceState, string> = {
+export const STATE_TEXT: Record<SourceState, string> = {
   ok: 'Data terkini',
   lambat: 'Data terlambat',
   gagal: 'Gagal: tidak ada data',

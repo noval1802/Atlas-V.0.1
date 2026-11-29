@@ -30,12 +30,15 @@ export function OperatorBoard({
   initial,
   canWrite,
   showChrome = true,
+  initialId,
   onSaved,
 }: {
   me: { name: string; role: string; kotamaops: { code: string; name: string } | null };
   initial: SituationRow[];
   canWrite: boolean;
   showChrome?: boolean;
+  /** Unit selected when the board opens; defaults to the first row. */
+  initialId?: string;
   onSaved?: (row: SituationRow) => void;
 }) {
   const [rows, setRows] = useState(initial);
@@ -43,7 +46,7 @@ export function OperatorBoard({
   const [info, setInfo] = useState("");
   const [busyId, setBusyId] = useState("");
   const saving = useRef(new Set<string>());
-  const [selectedId, setSelectedId] = useState(initial[0]?.id ?? "");
+  const [selectedId, setSelectedId] = useState(initialId ?? initial[0]?.id ?? "");
   const formRef = useRef<HTMLDivElement>(null);
   const selected = rows.find((row) => row.id === selectedId) ?? rows[0];
 
@@ -159,12 +162,12 @@ export function OperatorBoard({
               ))}
             </select>
           </label>
-        <form key={selected.id} onSubmit={(event) => save(event, selected.id)} className="ops-fade">
+        <form key={selected.id} autoComplete="off" onSubmit={(event) => save(event, selected.id)} className="ops-fade">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-[var(--text-heading)]">
+              <h3 className="text-base font-semibold text-[var(--text-heading)]">
                 {selected.code} · {selected.name}
-              </h2>
+              </h3>
               <p className="text-xs text-[var(--text-secondary)]">
                 {selected.region} · {selected.location}
               </p>
@@ -236,9 +239,9 @@ export function OperatorBoard({
             <button
               type="submit"
               disabled={busyId === selected.id}
-              className="mt-3 min-h-11 rounded bg-[var(--gold-primary)] px-4 py-2 text-xs font-bold text-black disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)]"
+              className="ops-btn mt-3 min-h-11 rounded bg-[var(--gold-primary)] px-4 py-2 text-xs font-bold text-[var(--on-gold)] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)]"
             >
-              {busyId === selected.id ? "Menyimpan..." : "Simpan data terkini"}
+              {busyId === selected.id ? "Menyimpan…" : "Simpan data terkini"}
             </button>
           )}
         </form>

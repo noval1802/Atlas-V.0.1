@@ -134,10 +134,6 @@ function proxyFetch(url: string, referer: string | null, address: string, hops: 
       // Node asks for every address when Happy Eyeballs is on; this is the one.
       cb(null, opts?.all ? [{ address, family }] : address, family);
 
-    if (isHttps) {
-      options.rejectUnauthorized = false;
-    }
-
     const req = mod.get(url, options, (res) => {
       if ((res.statusCode === 301 || res.statusCode === 302) && res.headers.location) {
         res.resume();

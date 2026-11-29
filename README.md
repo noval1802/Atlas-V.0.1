@@ -18,7 +18,7 @@ Peran: `SUPER_ADMIN`, `ADMIN`, `OPERATOR_PUSDALOPS`, `OPERATOR_KODAM`, `ANALYST`
 
 ## Menjalankan untuk pengembangan
 
-Butuh Node.js 22 dan PostgreSQL 16.
+Butuh Node.js 22 dan PostgreSQL 18.
 
 ```bash
 npm ci --legacy-peer-deps

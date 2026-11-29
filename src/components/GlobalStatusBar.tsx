@@ -3,14 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { formatWib } from '@/lib/map-popup';
-import { formatAge, statusTitle, type SourceState, type SourceStatus } from '@/lib/source-status';
-
-const STATE_COLOR: Record<SourceState, string> = {
-  ok: '#00E676',
-  lambat: '#FFC400',
-  gagal: '#FF5252',
-  nonaktif: 'rgba(255,255,255,0.25)',
-};
+import { formatAge, statusTitle, STATE_COLOR, type SourceStatus } from '@/lib/source-status';
 
 /** Per-source freshness, polled from /api/sources. `offline` once the server itself stops answering. */
 function useSourceStatus() {

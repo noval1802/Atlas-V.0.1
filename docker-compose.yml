@@ -97,13 +97,15 @@ services:
       context: ./intel
       dockerfile: Dockerfile
     container_name: atlas-intel
+    environment:
+      INTEL_HOST: 0.0.0.0  # the app container reaches intel over the stack network
     ports:
       - "127.0.0.1:4000:4000"  # only the app calls intel; it has no auth of its own
     logging: *logging
     restart: unless-stopped
 
   atlas-postgres:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     container_name: atlas-postgres
     environment:
       POSTGRES_USER: atlas
@@ -112,7 +114,8 @@ services:
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
-      - atlas-postgres-data:/var/lib/postgresql/data
+      # 18+ keeps data in a versioned subdirectory, so the volume mounts one level up.
+      - atlas-postgres18-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U atlas -d atlas_ops"]
       interval: 5s
@@ -125,7 +128,7 @@ services:
   # Copy that directory off this server as well; a backup on the same disk does
   # not survive losing the disk.
   atlas-backup:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     container_name: atlas-backup
     entrypoint: ["sh", "/ops/backup.sh"]
     environment:
@@ -137,6 +140,12 @@ services:
     volumes:
       - ./ops/backup:/ops:ro
       - ${BACKUP_PATH:-./backups}:/backups
+    # A failed dump only logs and retries, so the service stays "running"; unhealthy is the signal.
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -name 'atlas-*.dump' -mmin -1560 | grep -q ."]
+      interval: 1h
+      timeout: 10s
+      start_period: 10m
     # The first dump runs at start; before migrations it would capture an empty database.
     depends_on:
       atlas-postgres:
@@ -149,7 +158,7 @@ services:
 volumes:
   atlas-app-cache:
   nginx-cache:
-  atlas-postgres-data:
+  atlas-postgres18-data:
 
 # The stack's own network ignores the daemon "mtu" setting; set ATLAS_DOCKER_MTU in .env
 # when the host link is smaller than 1500 (VPN, WSL). See DOCKER.md, "Jaringan".

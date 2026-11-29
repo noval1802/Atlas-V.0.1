@@ -83,3 +83,6 @@ docs/security/pentest-*.md
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Claude Code per-user settings
+.claude/settings.local.json

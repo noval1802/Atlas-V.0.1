@@ -11,7 +11,7 @@ ATLAS dibangun sebagai Next.js `standalone` di atas `node:22-alpine`. Proses ber
 | `atlas-cache` | **`8443`** (HTTPS), `8080` | nginx: pintu masuk pengguna. 8080 hanya mengalihkan ke 8443. Juga cache tile peta. |
 | `atlas` | `127.0.0.1:3000` | Aplikasi ATLAS. Tidak dibuka ke jaringan; akses lewat nginx. |
 | `atlas-migrate` | – | Sekali jalan setiap start: migrasi database lalu seed baris yang belum ada. Aplikasi menunggu sampai selesai. |
-| `atlas-postgres` | `127.0.0.1:5433` | Database operasi (PostgreSQL 16) |
+| `atlas-postgres` | `127.0.0.1:5433` | Database operasi (PostgreSQL 18, sama dengan dev) |
 | `atlas-backup` | – | `pg_dump` harian ke `BACKUP_PATH` (default `./backups`), simpan 14 hari |
 | `atlas-intel` | `127.0.0.1:4000` | Layanan entitas internal |
 
@@ -66,6 +66,7 @@ docker compose exec atlas-cache nginx -s reload
 ## Backup dan restore
 
 - **Jadwal:** `atlas-backup` membuat satu dump per hari: `backups/atlas-<waktu UTC>.dump` (format `pg_dump -Fc`). Dump yang lebih tua dari `BACKUP_RETENTION_DAYS` dihapus otomatis.
+- **Naik dari PostgreSQL 16.** Data 18 ada di volume baru `atlas-postgres18-data`; volume lama `atlas-postgres-data` tidak disentuh. Server yang sudah berisi data: buat dump dulu dengan stack lama, lalu restore dump itu ke stack baru dengan cara di bawah.
 - **Salin ke mesin lain.** Backup di disk yang sama tidak selamat kalau disk itu rusak.
 - **Backup manual sekarang:**
   ```bash

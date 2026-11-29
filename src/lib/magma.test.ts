@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseMagmaReport, parseMagmaVolcanoes, parseReportLinks } from './magma';
+import { parseMagmaReport, parseMagmaVolcanoes, parseReportLinks, parseSeismicCounts, reportPeriodStart } from './magma';
 
 const page = `<script>
   var markersGunungApi = [{"ga_code":"AGU","ga_nama_gapi":"Agung","ga_prov_gapi":"Bali","ga_elev_gapi":3142,"ga_lon_gapi":115.508,"ga_lat_gapi":-8.342,"ga_status":1,"has_vona":false,"erupt_icon":false},
@@ -73,5 +73,24 @@ describe('parseMagmaReport', () => {
 
   it('throws on a page that is not a report', () => {
     expect(() => parseMagmaReport('<html>Invalid signature.</html>')).toThrow();
+  });
+});
+
+describe('seismic history parsers', () => {
+  it('reads the period start in WIB as UTC, with or without spaces around the dash', () => {
+    expect(reportPeriodStart('Anak Krakatau, Kamis - 26 November 2026, periode 12:00-18:00 WIB')?.toISOString()).toBe('2026-11-26T05:00:00.000Z');
+    expect(reportPeriodStart('Merapi, Kamis - 26 November 2026, periode 00:00 - 06:00 WIB')?.toISOString()).toBe('2026-11-25T17:00:00.000Z');
+    expect(reportPeriodStart('Merapi, tanpa tanggal')).toBeNull();
+    expect(reportPeriodStart('Merapi, Kamis - 26 Brumaire 2026, periode 00:00-06:00 WIB')).toBeNull();
+  });
+
+  it('counts each earthquake type and skips lines without a count', () => {
+    expect(parseSeismicCounts([
+      '17 kali gempa Guguran dengan amplitudo 2-77 mm dan lama gempa 49.61-190.86 detik.',
+      '10 kali gempa Hybrid/Fase Banyak dengan amplitudo 2-10 mm.',
+      '1 kali gempa Tremor Menerus dengan amplitudo 0.5-5 mm, dominan 2 mm.',
+      'Kegempaan didominasi gempa guguran.',
+      '2 kali gempa Guguran.',
+    ])).toEqual({ Guguran: 19, 'Hybrid/Fase Banyak': 10, 'Tremor Menerus': 1 });
   });
 });

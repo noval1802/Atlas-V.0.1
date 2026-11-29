@@ -39,6 +39,8 @@ export function bandungCamera(record: PelindungRecord): CctvCamera | null {
     return null;
   }
   if (url.hostname.toLowerCase() !== 'pelindung.bandung.go.id') return null;
+  // A few records omit the stream port; on 443 /video/ only ever returns the portal page.
+  if (!url.port && url.pathname.startsWith('/video/')) url.port = '3443';
 
   const id = text(record.id);
   if (!/^[A-Za-z0-9._-]{4,80}$/.test(id)) return null;

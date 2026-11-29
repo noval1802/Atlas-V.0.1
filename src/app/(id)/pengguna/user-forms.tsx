@@ -110,7 +110,7 @@ export function EditUserDialog({
             <button type="button" onClick={() => setReview(null)} disabled={busy} className="h-10 rounded-md border border-white/20 px-4 text-sm font-semibold hover:bg-white/5 disabled:opacity-50">
               Kembali
             </button>
-            <button type="button" onClick={() => void commit()} disabled={busy} className="h-10 rounded-md bg-[var(--gold-primary)] px-4 text-sm font-bold text-[#1a1404] hover:brightness-110 disabled:cursor-wait disabled:opacity-60">
+            <button type="button" onClick={() => void commit()} disabled={busy} className="h-10 rounded-md bg-[var(--gold-primary)] px-4 text-sm font-bold text-[var(--on-gold)] hover:brightness-110 disabled:cursor-wait disabled:opacity-60">
               {busy ? "Menyimpan…" : "Ya, simpan perubahan"}
             </button>
           </div>
@@ -151,7 +151,7 @@ export function EditUserDialog({
             <button type="button" onClick={onClose} disabled={busy} className="h-10 rounded-md border border-white/20 px-4 text-sm font-semibold hover:bg-white/5 disabled:opacity-50">
               Batal
             </button>
-            <button type="submit" disabled={busy} className="h-10 rounded-md bg-[var(--gold-primary)] px-4 text-sm font-bold text-[#1a1404] hover:brightness-110 disabled:cursor-wait disabled:opacity-60">
+            <button type="submit" disabled={busy} className="h-10 rounded-md bg-[var(--gold-primary)] px-4 text-sm font-bold text-[var(--on-gold)] hover:brightness-110 disabled:cursor-wait disabled:opacity-60">
               {busy ? "Menyimpan…" : "Simpan perubahan"}
             </button>
           </div>
@@ -240,7 +240,7 @@ export function CreateUserForm({
       <button
         type="submit"
         disabled={busy}
-        className="flex h-11 items-center justify-center gap-2 rounded-md bg-[linear-gradient(180deg,color-mix(in_srgb,var(--gold-primary)_75%,white),var(--gold-primary))] text-sm font-bold text-[#1a1404] shadow-[0_0_24px_-8px_rgba(var(--gold-rgb),0.7)] hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+        className="flex h-11 items-center justify-center gap-2 rounded-md bg-[linear-gradient(180deg,color-mix(in_srgb,var(--gold-primary)_75%,white),var(--gold-primary))] text-sm font-bold text-[var(--on-gold)] shadow-[0_0_24px_-8px_rgba(var(--gold-rgb),0.7)] hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
       >
         <UserPlus className="h-4 w-4" aria-hidden="true" />
         {busy ? "Membuat…" : "Buat pengguna"}

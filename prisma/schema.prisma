@@ -160,3 +160,19 @@ model AuthAudit {
   @@index([createdAt])
   @@index([action])
 }
+
+/// Jumlah gempa per jenis dari satu laporan MAGMA (periode 6 jam). MAGMA hanya menautkan laporan terbaru, jadi riwayat disimpan di sini.
+model VolcanoSeismic {
+  id          String   @id @default(cuid())
+  code        String
+  name        String
+  level       Int
+  /// Awal periode laporan (WIB dikonversi ke UTC).
+  periodStart DateTime
+  /// { "Hembusan": 4, "Guguran": 17, ... }
+  counts      Json
+  createdAt   DateTime @default(now())
+
+  @@unique([code, periodStart])
+  @@index([periodStart])
+}

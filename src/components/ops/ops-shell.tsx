@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { UserRound } from "lucide-react";
 import { PortalMenu } from "@/components/ops/portal-menu";
+import { ThemeToggle } from "@/components/ops/theme-toggle";
 
 export function OpsShell({
   title,
@@ -18,6 +19,9 @@ export function OpsShell({
 }) {
   return (
     <div className="ops-scroll min-h-screen bg-[radial-gradient(ellipse_at_top,var(--bg-secondary)_0%,var(--bg-void)_55%)] text-[var(--text-primary)]">
+      <a href="#isi-utama" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-[var(--gold-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--on-gold)]">
+        Lompat ke isi utama
+      </a>
       <header className="relative border-b border-[rgba(var(--cyan-rgb),0.12)] bg-[linear-gradient(90deg,rgba(var(--gold-rgb),0.06),transparent_35%),var(--bg-primary)]">
         {/* Clip only the decoration; clipping the header would hide the portal dropdown. */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -32,7 +36,10 @@ export function OpsShell({
           {role ? (
             <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-start">
               {/* On phones the menu button sits at the right edge so its right-aligned dropdown stays on screen. */}
-              <PortalMenu role={role} className="order-last sm:order-first" />
+              <span className="order-last flex items-center gap-2 sm:order-first">
+                <ThemeToggle />
+                <PortalMenu role={role} />
+              </span>
               {user && (
                 <div className="flex items-center gap-3 border-white/10 sm:border-l sm:pl-4">
                   <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full border border-[var(--gold-primary)] text-[var(--gold-primary)]">
@@ -53,7 +60,7 @@ export function OpsShell({
         </div>
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(var(--gold-rgb),0.7)_20%,rgba(var(--cyan-rgb),0.8)_60%,rgba(var(--gold-rgb),0.6)_85%,transparent)]" />
       </header>
-      <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-8">{children}</main>
+      <main id="isi-utama" tabIndex={-1} className="mx-auto max-w-[1500px] px-4 py-6 outline-none sm:px-8">{children}</main>
     </div>
   );
 }

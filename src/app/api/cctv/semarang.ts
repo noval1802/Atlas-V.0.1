@@ -15,7 +15,7 @@ import type { CctvCamera } from './types';
  * is dropped, and a layout change that yields nothing returns [] with a warning.
  */
 
-const PAGE = 'https://pantausemar.semarangkota.go.id/';
+const PAGE = 'https://dashboardsemar.semarangkota.go.id/';
 const STREAM_HOST = 'livepantau.semarangkota.go.id';
 
 type Link = { id?: unknown; name?: unknown; url?: unknown; status?: unknown };

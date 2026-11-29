@@ -146,13 +146,13 @@ describe("ops access", () => {
 
   it("lists only the portal pages each role may open", () => {
     const hrefs = (role: string) => portalLinks(role).map((link) => link.href);
-    expect(hrefs("SUPER_ADMIN")).toEqual(["/peta", "/operator", "/pengguna"]);
-    expect(hrefs("ADMIN")).toEqual(["/peta", "/operator", "/pengguna"]);
+    expect(hrefs("SUPER_ADMIN")).toEqual(["/peta", "/operator", "/dashboard", "/pengguna"]);
+    expect(hrefs("ADMIN")).toEqual(["/peta", "/operator", "/dashboard", "/pengguna"]);
     for (const role of ["OPERATOR_PUSDALOPS", "OPERATOR_KODAM", "ANALYST", "PIMPINAN"]) {
-      expect(hrefs(role)).toEqual(["/peta", "/operator"]);
+      expect(hrefs(role)).toEqual(["/peta", "/operator", "/dashboard"]);
       expect(deniedPage("/pengguna", role)).not.toBeNull();
     }
-    expect(portalLinks("OPERATOR_KODAM")[1].label).toBe("Dasbor operator");
+    expect(portalLinks("OPERATOR_KODAM")[1].label).toBe("Operator");
     expect(portalLinks("ANALYST")[1].label).toBe("Dasbor situasi");
   });
 
@@ -176,6 +176,7 @@ describe("ops access", () => {
     expect(allowedNext("OPERATOR_KODAM")).toContain("/peta");
     expect(allowedNext("ANALYST")).toContain("/peta");
     expect(allowedNext("PIMPINAN")).toContain("/peta");
+    expect(allowedNext("PIMPINAN")).toContain("/dashboard");
     expect(allowedNext("SUPER_ADMIN")).toContain("/pengguna");
     expect(allowedNext("SUPER_ADMIN")).toContain("/peta");
     expect(acceptedNext("/peta?layers=tni_ad", ["/peta"])).toBe("/peta?layers=tni_ad");

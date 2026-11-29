@@ -73,7 +73,7 @@ export function LoginForm() {
         Ingat saya di perangkat ini
       </label>
       {error && (
-        <p role="alert" className="ops-fade rounded-md border-l-[3px] border-[var(--auth-signal)] bg-[rgba(255,90,79,0.1)] px-3.5 py-2.5 text-sm text-[#ffd9d6]">
+        <p role="alert" className="ops-fade rounded-md border-l-[3px] border-[var(--auth-signal)] bg-[rgba(255,90,79,0.1)] px-3.5 py-2.5 text-sm text-[var(--alert-text)]">
           {error}
         </p>
       )}

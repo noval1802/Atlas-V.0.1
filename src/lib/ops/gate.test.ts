@@ -36,6 +36,7 @@ describe("ops gate", () => {
     expect(isProtectedPage("/peta")).toBe(true);
     expect(isProtectedPage("/operator")).toBe(true);
     expect(isProtectedPage("/pengguna")).toBe(true);
+    expect(isProtectedPage("/dashboard")).toBe(true);
     expect(isProtectedPage("/")).toBe(false);
     expect(isProtectedPage("/masuk")).toBe(false);
     expect(isProtectedPage("/daftar")).toBe(false);

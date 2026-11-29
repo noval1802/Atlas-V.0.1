@@ -26,6 +26,12 @@ describe('bandung cameras', () => {
     );
   });
 
+  it('adds the stream port that some records leave out', () => {
+    expect(bandungCamera({ ...REC, stream_cctv: 'https://pelindung.bandung.go.id/video/HUAWEI/Pagarsih.m3u8' })?.stream_url).toBe(
+      '/api/cctv/hls?u=' + encodeURIComponent('https://pelindung.bandung.go.id:3443/video/HUAWEI/Pagarsih.m3u8'),
+    );
+  });
+
   it('rejects coordinates outside Indonesia, non-Bandung hosts, and missing playlists', () => {
     expect(bandungCamera({ ...REC, lat: '51', lng: '0' })).toBeNull();
     expect(bandungCamera({ ...REC, stream_cctv: 'https://evil.example/x.m3u8' })).toBeNull();

@@ -10,22 +10,11 @@ export default async function OperatorPage() {
   const user = await currentUser();
   if (!user) redirect("/masuk?next=/operator");
   const scope = situationWhere(user.role, user.kotamaopsId);
-  const [rows, revisions] = await Promise.all([
-    opsDb().situation.findMany({
-      where: scope,
-      include: { kotamaops: true },
-      orderBy: { kotamaops: { code: "asc" } },
-    }),
-    opsDb().situationRevision.findMany({
-      where: scope,
-      orderBy: { createdAt: "desc" },
-      take: 20,
-      include: {
-        kotamaops: { select: { code: true, name: true } },
-        editor: { select: { name: true } },
-      },
-    }),
-  ]);
+  const rows = await opsDb().situation.findMany({
+    where: scope,
+    include: { kotamaops: true },
+    orderBy: { kotamaops: { code: "asc" } },
+  });
   const profile = publicUser(user);
   const initial = rows.map((row) => ({
     id: row.id,
@@ -60,15 +49,6 @@ export default async function OperatorPage() {
       canAdd={canAddKotamaops(user.role)}
       canDelete={canDeleteKotamaops(user.role)}
       initial={initial}
-      revisions={revisions.map((row) => ({
-        id: row.id,
-        at: row.createdAt.toISOString(),
-        code: row.kotamaops.code,
-        name: row.kotamaops.name,
-        status: row.status,
-        incidentCount: row.incidentCount,
-        editor: row.editor?.name || "Petugas tidak tercatat",
-      }))}
     />
   );
 }

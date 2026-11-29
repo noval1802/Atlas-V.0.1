@@ -75,7 +75,9 @@ export function isProtectedPage(pathname: string): boolean {
     pathname === "/operator" ||
     pathname.startsWith("/operator/") ||
     pathname === "/pengguna" ||
-    pathname.startsWith("/pengguna/")
+    pathname.startsWith("/pengguna/") ||
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/")
   );
 }
 

@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
       const login = request.nextUrl.clone();
       login.pathname = '/masuk';
       login.search = '';
-      const next = path.startsWith('/pengguna') ? '/pengguna' : path.startsWith('/operator') ? '/operator' : '/peta';
+      const next = path.startsWith('/pengguna') ? '/pengguna' : path.startsWith('/operator') ? '/operator' : path.startsWith('/dashboard') ? '/dashboard' : '/peta';
       const layers = next === '/peta' ? request.nextUrl.searchParams.get('layers') : null;
       login.searchParams.set('next', layers && layers.length <= 500 && !/[\r\n]/.test(layers) ? `${next}?layers=${layers}` : next);
       return NextResponse.redirect(login);

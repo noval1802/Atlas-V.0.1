@@ -66,7 +66,7 @@ export function StatusBadge({ status }: { status: AccountStatus }) {
 
 export function Avatar({ text }: { text: string }) {
   return (
-    <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[rgba(var(--cyan-rgb),0.25)] bg-[radial-gradient(circle_at_30%_30%,#2a3a5c,#141c2e)] text-sm font-semibold text-[var(--text-heading)]">
+    <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[rgba(var(--cyan-rgb),0.25)] bg-[radial-gradient(circle_at_30%_30%,var(--bg-tertiary),var(--bg-secondary))] text-sm font-semibold text-[var(--text-heading)]">
       {text}
     </span>
   );
@@ -161,7 +161,7 @@ export function ConfirmDialog({ confirmation, busy, onClose }: { confirmation: C
           type="button"
           onClick={() => void confirmation.run()}
           disabled={busy}
-          className={`h-10 rounded-md px-4 text-sm font-bold disabled:cursor-wait disabled:opacity-60 ${confirmation.danger ? "bg-rose-500 text-white hover:bg-rose-400" : "bg-[var(--gold-primary)] text-[#1a1404] hover:brightness-110"}`}
+          className={`h-10 rounded-md px-4 text-sm font-bold disabled:cursor-wait disabled:opacity-60 ${confirmation.danger ? "bg-rose-500 text-white hover:bg-rose-400" : "bg-[var(--gold-primary)] text-[var(--on-gold)] hover:brightness-110"}`}
         >
           {busy ? "Memproses…" : confirmation.action}
         </button>

@@ -48,7 +48,7 @@ export function ResetForm() {
 
   if (!token) {
     return (
-      <p role="alert" className="ops-fade rounded-md border-l-[3px] border-[var(--auth-signal)] bg-[rgba(255,90,79,0.1)] px-3.5 py-2.5 text-sm text-[#ffd9d6]">
+      <p role="alert" className="ops-fade rounded-md border-l-[3px] border-[var(--auth-signal)] bg-[rgba(255,90,79,0.1)] px-3.5 py-2.5 text-sm text-[var(--alert-text)]">
         Tautan reset tidak lengkap.{" "}
         <Link className={authLink} href="/lupa-sandi">
           Minta tautan baru
@@ -73,7 +73,7 @@ export function ResetForm() {
       <PasswordField name="password" label="Kata sandi baru" autoComplete="new-password" />
       <PasswordField name="confirmPassword" label="Konfirmasi kata sandi baru" autoComplete="new-password" />
       {error && (
-        <p role="alert" className="ops-fade rounded-md border-l-[3px] border-[var(--auth-signal)] bg-[rgba(255,90,79,0.1)] px-3.5 py-2.5 text-sm text-[#ffd9d6]">
+        <p role="alert" className="ops-fade rounded-md border-l-[3px] border-[var(--auth-signal)] bg-[rgba(255,90,79,0.1)] px-3.5 py-2.5 text-sm text-[var(--alert-text)]">
           {error}
         </p>
       )}

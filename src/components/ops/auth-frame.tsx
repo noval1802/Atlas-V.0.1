@@ -2,16 +2,17 @@ import type { CSSProperties, ReactNode } from "react";
 import { Archivo } from "next/font/google";
 import { NEIGHBOUR_COAST, NKRI_ISLANDS, NKRI_VIEW } from "./nkri-outline";
 import { ZoneClocks } from "./zone-clocks";
+import { ThemeToggle } from "./theme-toggle";
 import { AuthPointer } from "./auth-pointer";
 
 /* Self-hosted at build time, so the sign-in pages also render on a closed network. */
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-auth", display: "swap" });
 
 export const authField =
-  "mt-1 block min-h-12 w-full rounded-md border short:min-h-11 border-[rgba(var(--auth-accent-rgb),0.35)] bg-[rgba(0,0,0,0.35)] px-3.5 text-[15px] text-[var(--auth-sand)] placeholder:text-[var(--auth-mist)] outline-none transition-[border-color,box-shadow] focus:border-[var(--auth-accent)] focus:shadow-[0_0_0_3px_rgba(var(--auth-accent-rgb),0.18)]";
+  "mt-1 block min-h-12 w-full rounded-md border short:min-h-11 border-[rgba(var(--auth-accent-rgb),0.35)] bg-black/35 px-3.5 text-[15px] text-[var(--auth-sand)] placeholder:text-[var(--auth-mist)] outline-none transition-[border-color,box-shadow] focus:border-[var(--auth-accent)] focus:shadow-[0_0_0_3px_rgba(var(--auth-accent-rgb),0.18)]";
 
 export const authButton =
-  "auth-label auth-sheen relative overflow-hidden min-h-12 short:min-h-11 w-full rounded-md bg-[linear-gradient(180deg,color-mix(in_srgb,var(--gold-primary)_70%,white),var(--gold-primary))] px-4 text-[14px] tracking-[0.3em] text-[#1a1404] shadow-[0_0_24px_-6px_rgba(var(--gold-rgb),0.6)] transition-[filter,transform] hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)] disabled:cursor-wait disabled:opacity-70";
+  "auth-label auth-sheen relative overflow-hidden min-h-12 short:min-h-11 w-full rounded-md bg-[linear-gradient(180deg,var(--gold-light),var(--gold-primary))] px-4 text-[14px] tracking-[0.3em] text-[var(--on-gold)] shadow-[0_0_24px_-6px_rgba(var(--gold-rgb),0.6)] transition-[filter,transform] hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)] disabled:cursor-wait disabled:opacity-70";
 
 export const authLink = "text-[var(--auth-accent)] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--auth-accent)]";
 
@@ -56,7 +57,10 @@ export function AuthFrame({ title, subtitle, children }: { title: string; subtit
           <span aria-hidden="true" className="auth-live h-1.5 w-1.5 rounded-full bg-[var(--auth-accent)]" />
           Terbatas · Pusdalops TNI
         </span>
-        <span className="hidden text-[var(--auth-mist)] sm:inline">Hanya melalui jaringan resmi</span>
+        <span className="flex items-center gap-3">
+          <span className="hidden text-[var(--auth-mist)] sm:inline">Hanya melalui jaringan resmi</span>
+          <ThemeToggle className="normal-case tracking-normal" />
+        </span>
       </header>
 
       <main className="relative flex flex-1 flex-col items-center px-4 pt-[clamp(1rem,4.2vh,2.8rem)] pb-[clamp(1.5rem,6vh,4rem)] short:pt-2 short:pb-3">

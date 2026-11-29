@@ -6,6 +6,7 @@
 #   BACKUP_INTERVAL_SECONDS time between runs (default 86400)
 #   BACKUP_ONCE=1           take one dump and exit (for manual runs and tests)
 set -eu
+umask 077  # dumps hold password hashes; only the owner may read them
 
 dir="${BACKUP_DIR:-/backups}"
 keep="${BACKUP_RETENTION_DAYS:-14}"

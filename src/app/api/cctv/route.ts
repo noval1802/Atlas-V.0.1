@@ -56,6 +56,7 @@ import { fetchBalanganCameras } from './balangan';
 import { fetchBandungBaratCameras } from './bandungbarat';
 import { fetchJombangCameras } from './jombang';
 import { fetchMagelangCameras } from './magelang';
+import { fetchBandungKabCameras } from './bandungkab';
 import { fetchTangerangKabCameras } from './tangerangkab';
 import { fetchBandarLampungCameras } from './bandarlampung';
 import { fetchBukittinggiCameras } from './bukittinggi';
@@ -511,6 +512,7 @@ const RAW_REGION_FETCHERS: Record<string, RegionFetcher> = {
   'bandungbarat': fetchBandungBaratCameras as RegionFetcher,
   'jombang': fetchJombangCameras as RegionFetcher,
   'magelang': fetchMagelangCameras as RegionFetcher,
+  'bandungkab': fetchBandungKabCameras as RegionFetcher,
   'tangerangkab': fetchTangerangKabCameras as RegionFetcher,
   'bandarlampung': fetchBandarLampungCameras as RegionFetcher,
   'bukittinggi': fetchBukittinggiCameras as RegionFetcher,

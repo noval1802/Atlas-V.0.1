@@ -69,13 +69,14 @@ export function homeForRole(role: string): string {
   return "/peta";
 }
 
-export type PortalLink = { href: "/peta" | "/operator" | "/pengguna"; label: string };
+export type PortalLink = { href: "/peta" | "/operator" | "/dashboard" | "/pengguna"; label: string };
 
 /** Halaman yang boleh dibuka peran ini, untuk menu portal. Sama dengan pagar di halaman dan deniedPage. */
 export function portalLinks(role: string): PortalLink[] {
   const links: PortalLink[] = [
     { href: "/peta", label: "Peta situasi" },
-    { href: "/operator", label: canWriteSituation(role) ? "Dasbor operator" : "Dasbor situasi" },
+    { href: "/operator", label: canWriteSituation(role) ? "Operator" : "Dasbor situasi" },
+    { href: "/dashboard", label: "Dashboard" },
   ];
   if (canManageUsers(role)) links.push({ href: "/pengguna", label: "Manajemen pengguna" });
   return links;
@@ -117,7 +118,7 @@ export function situationWriteLookup(
 }
 
 export function allowedNext(role: string): string[] {
-  const monitoring = ["/peta", "/"];
+  const monitoring = ["/peta", "/dashboard", "/"];
   if (canManageUsers(role)) return ["/pengguna", "/operator", ...monitoring];
   return ["/operator", ...monitoring];
 }

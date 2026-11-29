@@ -19,6 +19,7 @@ const __impeccableLiveDev =
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: lanDevOrigins(),
+  poweredByHeader: false,
   turbopack: {
     rules: {
       'maplibre-gl.mjs': {

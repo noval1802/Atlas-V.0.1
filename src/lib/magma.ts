@@ -158,3 +158,28 @@ export async function loadReport(code: string): Promise<{ report: VolcanoReport;
   const [report] = await cachedSource(`volcanoes:report:${code}`, async () => [parseMagmaReport(await magmaPage(url))], TTL_MS)();
   return report ? { report, url } : null;
 }
+
+/* ── Seismic counts, for the dashboard's history. ── */
+
+const MONTHS = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
+
+/** Start of a report's period from its title ("…, Kamis - 26 November 2026, periode 12:00-18:00 WIB"), as UTC. Null when it does not read. */
+export function reportPeriodStart(title: string): Date | null {
+  const m = title.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4}),\s*periode\s+(\d{1,2})[:.](\d{2})/i);
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[2].toLowerCase());
+  if (month < 0) return null;
+  return new Date(Date.UTC(Number(m[3]), month, Number(m[1]), Number(m[4]) - 7, Number(m[5])));
+}
+
+/** "17 kali gempa Guguran dengan amplitudo …" → { Guguran: 17 }. Lines that do not start with a count are skipped. */
+export function parseSeismicCounts(lines: readonly string[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const line of lines) {
+    const m = line.match(/^\s*(\d+)\s+kali\s+gempa\s+(.+?)(?:\s+dengan\b|[.,;]|$)/i);
+    if (!m) continue;
+    const type = m[2].trim().replace(/\s+/g, ' ');
+    counts[type] = (counts[type] ?? 0) + Number(m[1]);
+  }
+  return counts;
+}

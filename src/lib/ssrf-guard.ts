@@ -189,12 +189,14 @@ export function pinnedAgent(addresses: string[]): Agent {
     keepAliveTimeout: 1000,
     connect: {
       secureContext: SECURE_CONTEXT,
-      lookup: (_hostname, options, callback) => {
+      // Answer on the next tick, as dns.lookup does. Answering synchronously let a connect() that fails
+      // at once (ENETUNREACH, EACCES) emit its error before undici listened, crashing the process.
+      lookup: (_hostname, options, callback) => process.nextTick(() => {
         if (!all.length) return callback(new Error('safeFetch: no validated address'), '', 0);
         // Happy Eyeballs asks for every address at once.
         if (options?.all) return (callback as unknown as (err: null, list: typeof all) => void)(null, all);
         callback(null, all[0].address, all[0].family);
-      },
+      }),
     },
   });
 }
@@ -209,13 +211,15 @@ export function pinnedAgent(addresses: string[]): Agent {
  */
 export async function safeFetch(
   inputUrl: string,
-  init: RequestInit & { maxRedirects?: number } = {},
+  init: RequestInit & { maxRedirects?: number; allow?: (url: URL) => boolean } = {},
 ): Promise<Response> {
   const maxRedirects = init.maxRedirects ?? 3;
+  const allow = init.allow;
   // Spread into a new init we mutate, then explicitly drop our extra prop
   // so it isn't passed through to fetch().
-  const passInit: RequestInit & { maxRedirects?: number } = { ...init };
+  const passInit: RequestInit & { maxRedirects?: number; allow?: (url: URL) => boolean } = { ...init };
   delete passInit.maxRedirects;
+  delete passInit.allow;
   let currentUrl = inputUrl;
   for (let i = 0; i <= maxRedirects; i++) {
     let parsed: URL;
@@ -223,6 +227,8 @@ export async function safeFetch(
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       throw new Error(`safeFetch: blocked protocol ${parsed.protocol}`);
     }
+    // The caller's allowlist, checked per hop: an allowed host must not redirect the proxy elsewhere.
+    if (allow && !allow(parsed)) throw new Error(`safeFetch: ${parsed.hostname} not allowed`);
     const check = await validateHost(parsed.hostname);
     if (!check.ok) {
       throw new Error(`safeFetch: blocked target — ${check.reason}`);

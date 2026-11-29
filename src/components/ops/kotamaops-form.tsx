@@ -9,7 +9,7 @@ const control =
   "mt-1 block min-h-11 w-full rounded border border-[var(--control-border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-heading)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)]";
 const label = "text-sm text-[var(--text-secondary)]";
 const button =
-  "min-h-11 rounded border px-3 py-2 text-sm disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)]";
+  "ops-btn min-h-11 rounded border px-3 py-2 text-sm disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)]";
 
 type Saved = { unit: UnitView; row: SituationRow | null };
 
