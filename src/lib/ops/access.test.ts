@@ -152,7 +152,7 @@ describe("ops access", () => {
       expect(hrefs(role)).toEqual(["/peta", "/operator", "/dashboard"]);
       expect(deniedPage("/pengguna", role)).not.toBeNull();
     }
-    expect(portalLinks("OPERATOR_KODAM")[1].label).toBe("Operator");
+    expect(portalLinks("OPERATOR_KODAM")[1].label).toBe("Kotamaops");
     expect(portalLinks("ANALYST")[1].label).toBe("Dasbor situasi");
   });
 

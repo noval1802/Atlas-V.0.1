@@ -75,7 +75,7 @@ export type PortalLink = { href: "/peta" | "/operator" | "/dashboard" | "/penggu
 export function portalLinks(role: string): PortalLink[] {
   const links: PortalLink[] = [
     { href: "/peta", label: "Peta situasi" },
-    { href: "/operator", label: canWriteSituation(role) ? "Operator" : "Dasbor situasi" },
+    { href: "/operator", label: canWriteSituation(role) ? "Kotamaops" : "Dasbor situasi" },
     { href: "/dashboard", label: "Dashboard" },
   ];
   if (canManageUsers(role)) links.push({ href: "/pengguna", label: "Manajemen pengguna" });

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
 import type { SituationRow } from "@/app/(id)/operator/operator-board";
 import { safeKotamaopsLogo } from "@/lib/kotamaops-points";
 import type { UnitView } from "@/lib/ops/kotamaops-admin";
@@ -10,6 +11,7 @@ const control =
 const label = "text-sm text-[var(--text-secondary)]";
 const button =
   "ops-btn min-h-11 rounded border px-3 py-2 text-sm disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)]";
+const iconButton = button.replace("px-3 py-2", "inline-flex min-w-11 shrink-0 items-center justify-center p-0");
 
 type Saved = { unit: UnitView; row: SituationRow | null };
 
@@ -118,7 +120,7 @@ export function KotamaopsManager({
     <div className="space-y-4">
       {units === null && !error && <p className="text-sm text-[var(--text-secondary)]">Memuat daftar Kotamaops.</p>}
       {units && (
-        <ul className="max-h-72 divide-y divide-[var(--border-secondary)] overflow-y-auto pr-1 text-sm">
+        <ul className="max-h-72 overscroll-contain divide-y divide-[var(--border-secondary)] overflow-y-auto pr-1 text-sm">
           {units.map((unit) => (
             <li key={unit.id} className="flex flex-wrap items-center gap-3 py-2">
               <Crest logo={unit.logo} />
@@ -126,22 +128,32 @@ export function KotamaopsManager({
                 <p className="font-medium text-[var(--text-heading)]">
                   {unit.code} <span className="font-normal text-[var(--text-secondary)]">· {unit.matra}</span>
                 </p>
-                <p className="truncate text-[var(--text-secondary)]">
-                  {unit.name} · {unit.location}, {unit.region}
+                <p className="text-[var(--text-heading)]">{unit.name}</p>
+                <p className="truncate text-xs text-[var(--text-secondary)]">
+                  {unit.location}, {unit.region}
                 </p>
               </div>
-              <button type="button" disabled={busy} onClick={() => startEdit(unit)} className={`${button} border-[var(--control-border)] text-[var(--text-heading)]`}>
-                Edit
+              {/* Icon buttons leave the narrow column's width to the unit name. */}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => startEdit(unit)}
+                aria-label={`Edit ${unit.code}`}
+                title="Edit"
+                className={`${iconButton} border-[var(--control-border)] text-[var(--text-heading)]`}
+              >
+                <Pencil className="h-4 w-4" aria-hidden="true" />
               </button>
               {canDelete && (
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void remove(unit)}
-                  title={unit.boundUsers > 0 ? `${unit.boundUsers} akun masih terikat ke satuan ini` : undefined}
-                  className={`${button} border-[var(--alert-red)] text-[var(--alert-red)]`}
+                  aria-label={`Hapus ${unit.code}`}
+                  title={unit.boundUsers > 0 ? `Hapus · ${unit.boundUsers} akun masih terikat ke satuan ini` : "Hapus"}
+                  className={`${iconButton} border-[var(--alert-red)] text-[var(--alert-red)]`}
                 >
-                  Hapus
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
             </li>
@@ -149,7 +161,8 @@ export function KotamaopsManager({
         </ul>
       )}
 
-      <div ref={formRef} className="scroll-mt-24 space-y-3 border-t border-[var(--border-secondary)] pt-4">
+      {/* Two form columns only when the panel itself is wide enough; beside the table it is ~22rem. */}
+      <div ref={formRef} className="@container scroll-mt-24 space-y-3 border-t border-[var(--border-secondary)] pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-[var(--text-heading)]">{editing ? `Edit ${editing.code}` : "Tambah Kotamaops baru"}</h3>
           {editing && (
@@ -159,7 +172,7 @@ export function KotamaopsManager({
           )}
         </div>
         {/* key: a fresh form per unit, so defaultValue picks up the unit being edited. */}
-        <form key={editing?.id ?? "baru"} onSubmit={submit} className="grid gap-3 sm:grid-cols-2" aria-describedby="kotamaops-catatan">
+        <form key={editing?.id ?? "baru"} onSubmit={submit} className="grid gap-3 @md:grid-cols-2" aria-describedby="kotamaops-catatan">
           <label className={label}>
             Kode
             <input name="code" required maxLength={24} defaultValue={editing?.code} placeholder="XXV/CON" autoCapitalize="characters" className={control} />
@@ -171,9 +184,9 @@ export function KotamaopsManager({
           <label className={label}>
             Matra
             <select name="matra" defaultValue={editing?.matra ?? "AD"} className={control}>
-              <option value="AD">AD (Kodam)</option>
-              <option value="AL">AL (Kodaeral)</option>
-              <option value="AU">AU (Kodau)</option>
+              <option value="AD">AD (Angkatan Darat)</option>
+              <option value="AL">AL (Angkatan Laut)</option>
+              <option value="AU">AU (Angkatan Udara)</option>
             </select>
           </label>
           <label className={label}>
@@ -194,7 +207,7 @@ export function KotamaopsManager({
               <input name="longitude" required inputMode="decimal" defaultValue={editing?.longitude} placeholder="135.50" className={control} />
             </label>
           </div>
-          <div className="space-y-2 sm:col-span-2">
+          <div className="space-y-2 @md:col-span-2">
             <label className={label}>
               {editing?.logo ? "Ganti logo" : "Logo"} (PNG, JPG, atau WebP, maks 512 KB, sebaiknya persegi dengan latar transparan)
               <input name="logo" type="file" accept="image/png,image/jpeg,image/webp" className={`${control} file:mr-3 file:rounded file:border-0 file:bg-[var(--hover-accent)] file:px-3 file:py-1 file:text-[var(--text-heading)]`} />
@@ -207,11 +220,11 @@ export function KotamaopsManager({
               </label>
             )}
           </div>
-          <p id="kotamaops-catatan" className="text-xs text-[var(--text-secondary)] sm:col-span-2">
+          <p id="kotamaops-catatan" className="text-xs text-[var(--text-secondary)] @md:col-span-2">
             Koordinat markas dalam derajat desimal (lintang selatan negatif). Satuan baru tampil di peta dan dasbor dengan status awal KONDUSIF dan
             catatan &quot;Belum ada laporan.&quot; sampai operator memperbaruinya.
           </p>
-          <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+          <div className="flex flex-wrap items-center gap-3 @md:col-span-2">
             <button type="submit" disabled={busy} className={`${button} border-[var(--gold-primary)] font-medium text-[var(--gold-primary)] hover:bg-[var(--hover-accent)]`}>
               {busy ? "Menyimpan…" : editing ? "Simpan perubahan" : "Tambah Kotamaops"}
             </button>

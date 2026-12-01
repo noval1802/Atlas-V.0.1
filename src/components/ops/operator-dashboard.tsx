@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { X } from "lucide-react";
 import { OpsShell } from "@/components/ops/ops-shell";
 import { StatTile } from "@/app/(id)/dashboard/charts";
@@ -126,7 +125,6 @@ export function OperatorDashboard({
   const [status, setStatus] = useState<SituationStatus | "SEMUA">("SEMUA");
   const [direction, setDirection] = useState<"baru" | "lama">("baru");
   const [page, setPage] = useState(1);
-  const [mapState, setMapState] = useState<"membuka" | "terbuka">("membuka");
   const [openId, setOpenId] = useState<string | null>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -170,6 +168,8 @@ export function OperatorDashboard({
 
   const control =
     "min-h-11 rounded border border-[var(--control-border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-heading)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)]";
+  // Status and sort match the 45px, 12px-radius search field beside them.
+  const filterControl = control.replace("min-h-11 rounded ", "h-[45px] rounded-[12px] ");
   const panel = "rounded-xl border border-white/10 bg-[var(--bg-primary)] p-4";
   const action =
     "ops-btn inline-flex min-h-11 items-center rounded border border-[var(--gold-dim)] px-3 text-sm font-medium text-[var(--gold-primary)] hover:bg-[var(--hover-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-primary)]";
@@ -178,7 +178,7 @@ export function OperatorDashboard({
 
   return (
     <OpsShell
-      title="Operator"
+      title="Kotamaops"
       subtitle={`${me.portal} · ${me.unit ?? "seluruh Kotamaops"}`}
       role={me.role}
       user={{ name: displayName, role: me.role }}
@@ -201,6 +201,9 @@ export function OperatorDashboard({
           <StatTile label="Kejadian tersimpan" value={totals.incidentStored} hint={`${totals.deployed.toLocaleString("id-ID")} personel dikerahkan`} />
         </div>
 
+        {/* Kelola sits beside the table only when the content area (not the viewport) fits both: the table needs ~57rem. */}
+        <div className="@container">
+        <div className={`grid items-start gap-4 ${canAdd ? "@[81rem]:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}>
         <section id="daftar-situasi" aria-labelledby="daftar-judul" className={`${panel} min-w-0 scroll-mt-6`}>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -209,24 +212,31 @@ export function OperatorDashboard({
                 {canWrite ? "Pilih Perbarui untuk mengisi laporan situasi satuan." : "Pilih Lihat untuk membaca rincian satuan."}
               </p>
             </div>
-            <div className="flex flex-wrap items-end gap-3">
+            {/* One row from sm up: the search shrinks before Status or the sort button wrap. */}
+            <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto sm:flex-nowrap">
               <label className="min-w-0 basis-full text-xs text-[var(--text-secondary)] sm:basis-64">
                 Cari satuan atau lokasi
-                <input
-                  type="search"
-                  name="cari-satuan"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="Kodam, Koarmada, Jayapura…"
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setPage(1);
-                  }}
-                  className={`mt-1 w-full ${control}`}
-                />
+                {/* From Uiverse.io by LightAndy1 - https://uiverse.io/LightAndy1/tidy-pig-67 — MIT License, Copyright (c) LightAndy1 (LightAndy). Styles: .uv-search in globals.css */}
+                <span className="uv-search mt-1">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="uv-search__icon">
+                    <path d="M21.53 20.47l-3.66-3.66C19.195 15.24 20 13.214 20 11c0-4.97-4.03-9-9-9s-9 4.03-9 9 4.03 9 9 9c2.215 0 4.24-.804 5.808-2.13l3.66 3.66c.147.146.34.22.53.22s.385-.073.53-.22c.295-.293.295-.767.002-1.06zM3.5 11c0-4.135 3.365-7.5 7.5-7.5s7.5 3.365 7.5 7.5-3.365 7.5-7.5 7.5-7.5-3.365-7.5-7.5z" />
+                  </svg>
+                  <input
+                    type="search"
+                    name="cari-satuan"
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder="Kodam, Koarmada, Jayapura…"
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      setPage(1);
+                    }}
+                    className="uv-search__input"
+                  />
+                </span>
               </label>
-              <label className="text-xs text-[var(--text-secondary)]">
+              <label className="shrink-0 text-xs text-[var(--text-secondary)]">
                 Status
                 <select
                   value={status}
@@ -234,7 +244,7 @@ export function OperatorDashboard({
                     setStatus(event.target.value as SituationStatus | "SEMUA");
                     setPage(1);
                   }}
-                  className={`mt-1 block ${control}`}
+                  className={`mt-1 block ${filterControl}`}
                 >
                   <option value="SEMUA">Semua</option>
                   {SITUATION_STATUSES.map((item) => (
@@ -250,7 +260,7 @@ export function OperatorDashboard({
                   setDirection((value) => (value === "baru" ? "lama" : "baru"));
                   setPage(1);
                 }}
-                className={`ops-btn ${control}`}
+                className={`ops-btn shrink-0 ${filterControl}`}
                 aria-label={`Urutan: ${direction === "baru" ? "terbaru dulu" : "terlama dulu"}. Ganti urutan`}
               >
                 {direction === "baru" ? "Terbaru ↓" : "Terlama ↑"}
@@ -343,27 +353,12 @@ export function OperatorDashboard({
           </div>
         </section>
 
-        <div>
-          <section aria-labelledby="peta-judul" className={`${panel} min-w-0`}>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 id="peta-judul" className="text-sm font-semibold text-[var(--text-heading)]">Peta situasi</h2>
-              <Link href="/peta" className={action}>Buka peta penuh</Link>
-            </div>
-            {mapState === "membuka" && (
-              <p className="mb-2 text-sm text-[var(--text-secondary)]" role="status">Membuka peta.</p>
-            )}
-            <div className="h-[52vh] min-h-[22rem] overflow-hidden rounded-lg border border-white/10 bg-[#0A0D16] md:h-[58vh] xl:h-[32rem]">
-              <iframe title="Peta situasi ATLAS" src="/peta" loading="lazy" className={`h-full w-full border-0 transition-opacity duration-500 ${mapState === "terbuka" ? "opacity-100" : "opacity-0"}`} onLoad={() => setMapState("terbuka")} />
-            </div>
-          </section>
-        </div>
-
         {canAdd && (
-          <section aria-labelledby="tambah-judul">
-            <details className={panel}>
+          <section aria-labelledby="tambah-judul" className="min-w-0">
+            <details open className={panel}>
               <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-[var(--text-heading)]">
                 <span id="tambah-judul">Kelola Kotamaops</span>
-                <span className="ml-2 text-xs font-normal text-[var(--text-secondary)]">tambah, ubah, atau hapus satuan</span>
+                <span className="mt-0.5 block pl-[1.1em] text-xs font-normal text-[var(--text-secondary)]">tambah, ubah, atau hapus satuan</span>
               </summary>
               <div className="mt-3">
                 <KotamaopsManager canDelete={canDelete} onAdded={onAdded} onUpdated={onUpdated} onRemoved={onRemoved} />
@@ -371,6 +366,8 @@ export function OperatorDashboard({
             </details>
           </section>
         )}
+        </div>
+        </div>
 
         <p className="max-w-3xl text-xs text-[var(--text-secondary)]">
           Status proses hanya menunjukkan aplikasi merespons /api/health (diperiksa tiap menit). Kesehatan CCTV dan feed peta dipantau di Peta situasi.
@@ -396,7 +393,7 @@ export function OperatorDashboard({
               <span className="sr-only">Tutup</span>
             </button>
           </div>
-          <div id="formulir-situasi" className="flex-1 overflow-y-auto px-5 py-4">
+          <div id="formulir-situasi" className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
             {openId && (
               <OperatorBoard key={`${boardVersion}-${openId}`} me={boardUser} initial={rows} initialId={openId} canWrite={canWrite} showChrome={false} onSaved={onSaved} />
             )}

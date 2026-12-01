@@ -2796,3 +2796,53 @@ html:has(.ops-scroll) { scroll-behavior: smooth; }
   .ops-btn:hover:not(:disabled), .ops-btn:active:not(:disabled), .ops-row:hover, .ops-row:active { transform: none; }
   .ops-pending.is-pending { animation: none; }
 }
+
+/* From Uiverse.io by LightAndy1 - https://uiverse.io/LightAndy1/tidy-pig-67
+   MIT License, Copyright (c) LightAndy1 (LightAndy)
+   Search field on /operator. Selectors carry .ops-scroll so they outrank the generic ops input rules above. */
+.uv-search {
+  display: flex;
+  line-height: 28px;
+  align-items: center;
+  position: relative;
+}
+.ops-scroll .uv-search__input {
+  width: 100%;
+  height: 45px;
+  padding-left: 2.5rem;
+  padding-right: 0.75rem;
+  box-shadow: 0 0 0 1.5px #2b2c37, 0 0 25px -17px #000;
+  border: 0;
+  border-radius: 12px;
+  background-color: #16171d;
+  outline: none;
+  color: #bdbecb;
+  font-size: 0.875rem;
+  transition: all 0.25s cubic-bezier(0.19, 1, 0.22, 1);
+  cursor: text;
+  z-index: 0;
+}
+.ops-scroll .uv-search__input::placeholder { color: #bdbecb; }
+.ops-scroll .uv-search__input:hover { box-shadow: 0 0 0 2.5px #2f303d, 0px 0px 25px -15px #000; }
+.ops-scroll .uv-search__input:active { transform: scale(0.95); }
+.ops-scroll .uv-search__input:focus { box-shadow: 0 0 0 2.5px #2f303d; }
+/* Keyboard focus keeps the ops gold ring; the original's shadow change alone is too faint to see. */
+.ops-scroll .uv-search__input:focus-visible { outline: 2px solid var(--gold-primary); outline-offset: 2px; }
+.uv-search__icon {
+  position: absolute;
+  left: 1rem;
+  fill: #bdbecb;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+  z-index: 1;
+}
+/* Day mode: same shape and motion, light surface so it does not sit as a black slab on a white page. */
+html[data-theme="light"] .ops-scroll .uv-search__input { background-color: #f4f4f6; color: #3a3b47; box-shadow: 0 0 0 1.5px #d4d5dd, 0 0 25px -17px #000; }
+html[data-theme="light"] .ops-scroll .uv-search__input::placeholder { color: #7a7b88; }
+html[data-theme="light"] .ops-scroll .uv-search__input:hover { box-shadow: 0 0 0 2.5px #c4c5cf, 0px 0px 25px -15px #000; }
+html[data-theme="light"] .ops-scroll .uv-search__input:focus { box-shadow: 0 0 0 2.5px #c4c5cf; }
+html[data-theme="light"] .uv-search__icon { fill: #7a7b88; }
+@media (prefers-reduced-motion: reduce) {
+  .ops-scroll .uv-search__input:active { transform: none; }
+}
