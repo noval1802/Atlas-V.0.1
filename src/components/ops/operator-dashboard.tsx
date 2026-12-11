@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { OpsShell } from "@/components/ops/ops-shell";
+import { KotamaopsTabs } from "@/components/ops/kotamaops-tabs";
 import { StatTile } from "@/app/(id)/dashboard/charts";
 import { AtlasChat } from "@/components/ops/atlas-chat";
 import { KotamaopsManager } from "@/components/ops/kotamaops-form";
@@ -183,6 +184,7 @@ export function OperatorDashboard({
       role={me.role}
       user={{ name: displayName, role: me.role }}
     >
+      <KotamaopsTabs current="/operator" />
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--text-secondary)]">
           <p role="status" className="flex items-center gap-2">

@@ -4,10 +4,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
-import { Activity, LayoutDashboard, LayoutGrid, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Users } from "lucide-react";
+import { Activity, FileText, LayoutDashboard, LayoutGrid, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Users } from "lucide-react";
 import { portalLabel, portalLinks } from "@/lib/ops/access";
 
-const icons = { "/peta": MapIcon, "/operator": LayoutDashboard, "/dashboard": Activity, "/pengguna": Users } as const;
+const icons = { "/peta": MapIcon, "/operator": LayoutDashboard, "/dashboard": Activity, "/lapsit": FileText, "/pengguna": Users } as const;
 
 async function logout() {
   await fetch("/api/ops/logout", { method: "POST" }).catch(() => undefined);
@@ -83,7 +83,7 @@ export function SideNav({ role }: { role: string }) {
       <nav aria-label="Navigasi portal" className="flex flex-1 flex-col gap-1">
         {portalLinks(role).map((link) => {
           const Icon = icons[link.href];
-          const current = pathname === link.href;
+          const current = pathname === link.href || pathname.startsWith(`${link.href}/`);
           return (
             <Link
               key={link.href}
@@ -170,7 +170,7 @@ export function PortalMenu({ role, name, className = "" }: { role: string; name?
           </p>
           {portalLinks(role).map((link) => {
             const Icon = icons[link.href];
-            const current = pathname === link.href;
+            const current = pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}

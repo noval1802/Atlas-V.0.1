@@ -50,6 +50,11 @@ export function canWriteSituation(role: string): boolean {
   );
 }
 
+/** Laporan situasi: operator and pimpinan; viewers (ANALYST) stay out. */
+export function canOpenLapsit(role: string): boolean {
+  return canWriteSituation(role) || role === "PIMPINAN";
+}
+
 export function seesAllKotamaops(role: string): boolean {
   return role !== "OPERATOR_KODAM";
 }
@@ -69,7 +74,7 @@ export function homeForRole(role: string): string {
   return "/peta";
 }
 
-export type PortalLink = { href: "/peta" | "/operator" | "/dashboard" | "/pengguna"; label: string };
+export type PortalLink = { href: "/peta" | "/operator" | "/dashboard" | "/lapsit" | "/pengguna"; label: string };
 
 /** Halaman yang boleh dibuka peran ini, untuk menu portal. Sama dengan pagar di halaman dan deniedPage. */
 export function portalLinks(role: string): PortalLink[] {
@@ -78,6 +83,7 @@ export function portalLinks(role: string): PortalLink[] {
     { href: "/operator", label: canWriteSituation(role) ? "Kotamaops" : "Dasbor situasi" },
     { href: "/dashboard", label: "Dashboard" },
   ];
+  if (canOpenLapsit(role)) links.push({ href: "/lapsit", label: "Lapsit" });
   if (canManageUsers(role)) links.push({ href: "/pengguna", label: "Manajemen pengguna" });
   return links;
 }
@@ -86,6 +92,9 @@ export function portalLinks(role: string): PortalLink[] {
 export function deniedPage(pathname: string, role: string): string | null {
   if (pathname === "/pengguna" || pathname.startsWith("/pengguna/")) {
     if (!canManageUsers(role)) return homeForRole(role);
+  }
+  if (pathname === "/lapsit" || pathname.startsWith("/lapsit/")) {
+    if (!canOpenLapsit(role)) return homeForRole(role);
   }
   return null;
 }
@@ -119,8 +128,9 @@ export function situationWriteLookup(
 
 export function allowedNext(role: string): string[] {
   const monitoring = ["/peta", "/dashboard", "/"];
-  if (canManageUsers(role)) return ["/pengguna", "/operator", ...monitoring];
-  return ["/operator", ...monitoring];
+  const lapsit = canOpenLapsit(role) ? ["/lapsit"] : [];
+  if (canManageUsers(role)) return ["/pengguna", "/operator", ...lapsit, ...monitoring];
+  return ["/operator", ...lapsit, ...monitoring];
 }
 
 /** Login may return only to an allowed path. A map link may keep its `layers` query. */

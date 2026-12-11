@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Dokumen" ADD COLUMN "jenis" TEXT NOT NULL DEFAULT 'pdf',
+ADD COLUMN "ocr" BOOLEAN NOT NULL DEFAULT false;

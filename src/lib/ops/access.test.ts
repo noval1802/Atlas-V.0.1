@@ -146,12 +146,18 @@ describe("ops access", () => {
 
   it("lists only the portal pages each role may open", () => {
     const hrefs = (role: string) => portalLinks(role).map((link) => link.href);
-    expect(hrefs("SUPER_ADMIN")).toEqual(["/peta", "/operator", "/dashboard", "/pengguna"]);
-    expect(hrefs("ADMIN")).toEqual(["/peta", "/operator", "/dashboard", "/pengguna"]);
-    for (const role of ["OPERATOR_PUSDALOPS", "OPERATOR_KODAM", "ANALYST", "PIMPINAN"]) {
-      expect(hrefs(role)).toEqual(["/peta", "/operator", "/dashboard"]);
+    expect(hrefs("SUPER_ADMIN")).toEqual(["/peta", "/operator", "/dashboard", "/lapsit", "/pengguna"]);
+    expect(hrefs("ADMIN")).toEqual(["/peta", "/operator", "/dashboard", "/lapsit", "/pengguna"]);
+    for (const role of ["OPERATOR_PUSDALOPS", "OPERATOR_KODAM", "PIMPINAN"]) {
+      expect(hrefs(role)).toEqual(["/peta", "/operator", "/dashboard", "/lapsit"]);
       expect(deniedPage("/pengguna", role)).not.toBeNull();
+      expect(deniedPage("/lapsit", role)).toBeNull();
+      expect(allowedNext(role)).toContain("/lapsit");
     }
+    expect(hrefs("ANALYST")).toEqual(["/peta", "/operator", "/dashboard"]);
+    expect(deniedPage("/lapsit", "ANALYST")).toBe(homeForRole("ANALYST"));
+    expect(deniedPage("/lapsit/arsip", "ANALYST")).toBe(homeForRole("ANALYST"));
+    expect(allowedNext("ANALYST")).not.toContain("/lapsit");
     expect(portalLinks("OPERATOR_KODAM")[1].label).toBe("Kotamaops");
     expect(portalLinks("ANALYST")[1].label).toBe("Dasbor situasi");
   });

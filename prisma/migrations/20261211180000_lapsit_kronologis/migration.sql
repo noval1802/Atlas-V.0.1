@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Lapsit" ADD COLUMN "kronologis" TEXT NOT NULL DEFAULT '',
+ADD COLUMN "tindakan" TEXT NOT NULL DEFAULT '',
+ADD COLUMN "situasiAkhir" TEXT NOT NULL DEFAULT '';

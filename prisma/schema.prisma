@@ -39,26 +39,29 @@ enum AccountStatus {
 
 /// Akun yang masuk lewat formulir. Peran OPERATOR_KODAM wajib terikat satu Kotamaops.
 model User {
-  id           String    @id @default(cuid())
-  name         String
-  username     String    @unique
+  id             String              @id @default(cuid())
+  name           String
+  username       String              @unique
   passwordHash   String
   role           OpsRole
-  active         Boolean        @default(true)
-  email          String?        @unique
-  organization   String         @default("")
-  position       String         @default("")
-  accountStatus  AccountStatus  @default(ACTIVE)
-  sessionVersion Int            @default(0)
+  active         Boolean             @default(true)
+  email          String?             @unique
+  organization   String              @default("")
+  position       String              @default("")
+  accountStatus  AccountStatus       @default(ACTIVE)
+  sessionVersion Int                 @default(0)
   kotamaopsId    String?
-  kotamaops      Kotamaops?     @relation(fields: [kotamaopsId], references: [id])
+  kotamaops      Kotamaops?          @relation(fields: [kotamaopsId], references: [id])
   lastLoginAt    DateTime?
   revisions      SituationRevision[]
+  lapsits        Lapsit[]            @relation("LapsitReporter")
+  lapsitVerified Lapsit[]            @relation("LapsitVerifier")
+  dokumen        Dokumen[]           @relation("DokumenPengunggah")
   passwordResets PasswordReset[]
-  auditActions   AuthAudit[]    @relation("AuditActor")
-  auditTargets   AuthAudit[]    @relation("AuditTarget")
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  auditActions   AuthAudit[]         @relation("AuditActor")
+  auditTargets   AuthAudit[]         @relation("AuditTarget")
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
 
   @@index([role, active])
   @@index([kotamaopsId])
@@ -67,21 +70,23 @@ model User {
 
 /// Master satuan. Angka situasi tidak disimpan di sini supaya pembaruan operator tidak menimpa identitas wilayah.
 model Kotamaops {
-  id        String    @id @default(cuid())
-  code      String    @unique
+  id        String              @id @default(cuid())
+  code      String              @unique
   name      String
   region    String
   location  String
   latitude  Float
   longitude Float
-  matra     Matra     @default(AD)
+  matra     Matra               @default(AD)
   /// Path lambang di /public, mis. /kodam/jaya.png. Kosong = perisai bawaan.
-  logo      String    @default("")
+  logo      String              @default("")
   situation Situation?
   users     User[]
   revisions SituationRevision[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  lapsits   Lapsit[]
+  satuanSiapGerak SatuanSiapGerak[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
 
   @@index([matra])
 }
@@ -175,4 +180,146 @@ model VolcanoSeismic {
 
   @@unique([code, periodStart])
   @@index([periodStart])
+}
+
+/// DRAF menunggu operator; FINAL dihitung sebagai laporan. Draf yang ditolak dihapus permanen sejak 2026-12-12;
+/// DITOLAK tersisa hanya untuk baris lama dan tidak dipakai lagi.
+enum LapsitStatus {
+  DRAF
+  FINAL
+  DITOLAK
+  /// Dihapus dari Daftar; dipulihkan ke FINAL atau terhapus permanen 30 hari setelah archivedAt.
+  ARSIP
+}
+
+enum LapsitSumber {
+  MANUAL
+  HERMES
+}
+
+/// Laporan situasi dari formulir /lapsit. Waktu disimpan UTC; zona asal disimpan agar bisa ditampilkan seperti yang diketik.
+model Lapsit {
+  id             String       @id @default(cuid())
+  /// Kunci acak dari formulir. Kiriman ulang formulir yang sama tidak membuat baris kedua.
+  clientKey      String       @unique
+  /// Kotamaops yang dihapus tidak menghapus laporannya; kode dan nama disalin untuk itu.
+  kotamaopsId    String?
+  kotamaops      Kotamaops?   @relation(fields: [kotamaopsId], references: [id], onDelete: SetNull)
+  kotamaopsCode  String
+  kotamaopsName  String
+  reporterId     String?
+  reporter       User?        @relation("LapsitReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  reporterName   String
+  waktuPembuatan DateTime
+  zonaPembuatan  String
+  waktuKejadian  DateTime
+  zonaKejadian   String
+  tempat         String
+  jenisKejadian  String
+  motif          String
+  ketPelaku      String       @default("")
+  sasaran        String       @default("")
+  /// Bagian naratif laporan Haljol: urutan kejadian, tindakan satuan, dan keadaan terakhir.
+  kronologis     String       @default("")
+  tindakan       String       @default("")
+  situasiAkhir   String       @default("")
+  /// { kita, musuh, lain }: masing-masing { nama, id, jenis, kondisi, jumlah, satuan, keterangan }.
+  kerugian       Json
+  /// Input manual langsung FINAL; laporan Hermes masuk DRAF sampai operator menyetujui.
+  status         LapsitStatus @default(FINAL)
+  sumber         LapsitSumber @default(MANUAL)
+  /// Teks pesan yang dibaca Hermes, ditampilkan di samping formulir saat verifikasi.
+  pesanAsli      String       @default("")
+  verifierId     String?
+  verifier       User?        @relation("LapsitVerifier", fields: [verifierId], references: [id], onDelete: SetNull)
+  verifierName   String       @default("")
+  verifiedAt     DateTime?
+  archivedAt     DateTime?
+  archivedByName String       @default("")
+  /// Dokumen sumber bila draf disusun otomatis dari lampiran (mis. Haljol).
+  dokumenId      String?
+  dokumen        Dokumen?     @relation(fields: [dokumenId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+
+  @@index([status, waktuKejadian])
+  @@index([dokumenId])
+  @@index([kotamaopsId, waktuKejadian])
+  @@index([waktuKejadian])
+}
+
+/// Hasil pemeriksaan teknis berkas, bukan penilaian isi.
+enum DokumenStatus {
+  TERBACA
+  SEBAGIAN
+  TIDAK_TERBACA
+  TERENKRIPSI
+  RUSAK
+  BELUM_DIPERIKSA
+}
+
+enum DokumenKanal {
+  WHATSAPP
+  WEB
+}
+
+/// Dokumen administratif yang diserahkan untuk diperiksa operator. Berkas asli ada di .cache/dokumen/<sha256>.pdf; isinya tidak disimpan di sini.
+model Dokumen {
+  id               String          @id @default(cuid())
+  /// SHA-256 isi berkas. Berkas yang sama tidak disimpan dua kali.
+  sha256           String          @unique
+  namaAsli         String
+  /// Jenis berkas asli: pdf, docx, doc, xlsx, xls, jpg, png. Selain PDF diubah menjadi PDF untuk diperiksa.
+  jenis            String          @default("pdf")
+  /// Teks diperoleh lewat OCR lokal (foto atau PDF hasil pindaian).
+  ocr              Boolean         @default(false)
+  ukuran           Int
+  /// Null bila halaman tidak dapat dihitung (rusak, terkunci, atau belum diperiksa).
+  halaman          Int?
+  halamanTanpaTeks Int[]           @default([])
+  status           DokumenStatus
+  kanal            DokumenKanal
+  pengunggahId     String?
+  pengunggah       User?           @relation("DokumenPengunggah", fields: [pengunggahId], references: [id], onDelete: SetNull)
+  pengunggahName   String
+  /// Penyusunan draf Lapsit otomatis; hanya untuk dokumen Haljol.
+  ekstraksi        EkstraksiStatus @default(TIDAK)
+  ekstraksiInfo    String          @default("")
+  /// Dihapus dari Dokumen masuk; dipulihkan, atau terhapus permanen (baris dan berkas) 30 hari setelah ini.
+  archivedAt       DateTime?
+  archivedByName   String          @default("")
+  lapsits          Lapsit[]
+  createdAt        DateTime        @default(now())
+
+  @@index([createdAt])
+  @@index([pengunggahId])
+}
+
+enum EkstraksiStatus {
+  TIDAK
+  MENUNGGU
+  SELESAI
+  GAGAL
+}
+
+/// Satuan siap gerak per Kotamaops, dari tabel "Data Satuan Siap Gerak" Kodam. Satu impor per Kotamaops
+/// menggantikan seluruh barisnya. telepon hanya untuk peran penulis situasi (admin/operator) di web.
+model SatuanSiapGerak {
+  id          String    @id @default(cuid())
+  kotamaopsId String
+  kotamaops   Kotamaops @relation(fields: [kotamaopsId], references: [id], onDelete: Cascade)
+  urutan      Int
+  satuan      String
+  /// Kekuatan dalam orang; null bila tabel tidak menuliskannya.
+  kekuatan    Int?
+  dpp         String
+  telepon     String    @default("")
+  /// [{ dislokasi, titikJemput, durasi }]: satu satuan dapat tersebar di beberapa kompi.
+  lokasi      Json
+  keterangan  String    @default("")
+  /// Judul kelompok di tabel sumber, mis. "4 SSY + 1 SSK (1.562 ORG)".
+  ringkasan   String    @default("")
+  sumber      String    @default("")
+  createdAt   DateTime  @default(now())
+
+  @@index([kotamaopsId, urutan])
 }

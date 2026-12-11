@@ -12,7 +12,7 @@ Dicoba dengan Hermes v0.23.2.
 | Perintah `hermes` | `~/.local/bin/hermes` |
 | Instance khusus ATLAS (config, key, log) | `~/.hermes-atlas` (`chmod 700`) |
 
-ATLAS memakai `HERMES_HOME` sendiri, `~/.hermes-atlas`, bukan profil di `~/.hermes`. Sejak v0.23 satu gateway melayani semua profil di `~/.hermes`, termasuk profil default yang punya terminal. Instance terpisah memastikan gateway yang dipakai ATLAS tidak memegang tool apa pun.
+ATLAS memakai `HERMES_HOME` sendiri, `~/.hermes-atlas`, bukan profil di `~/.hermes`. Sejak v0.23 satu gateway melayani semua profil di `~/.hermes`, termasuk profil default yang punya terminal. Instance terpisah memastikan gateway yang dipakai ATLAS hanya memegang tool yang diberikan di config-nya sendiri.
 
 ## Pasang
 
@@ -41,7 +41,18 @@ auth:
   adopt_external_logins: false   # jangan pinjam login Claude Code/Codex milik developer
 ```
 
-Isi chat dan teks dokumen tidak boleh bisa "menyuruh" Hermes menjalankan perintah di server. Kedua kunci di atas yang menjaminnya, jadi jangan dihapus.
+Isi chat dan teks dokumen tidak boleh bisa "menyuruh" Hermes menjalankan perintah di server. Sejak 21-11-2026 Hermes ATLAS memakai tool `terminal` (untuk `~/.hermes-atlas/bin/atlas`), jadi yang menjaganya adalah hook `pre_tool_call` berikut. Jangan dihapus:
+
+```yaml
+hooks:
+  pre_tool_call:
+    - matcher: "terminal"
+      command: "/home/wizard/.hermes-atlas/agent-hooks/only-atlas.py"
+      timeout: 10
+      fail_closed: true
+```
+
+Hook itu hanya mengizinkan `/home/wizard/.hermes-atlas/bin/atlas <situasi|perbarui|gempa|gunung|cuaca|berita|get|daftar>`, tanpa operator shell, `$`, backtick, atau baris baru; `fail_closed` membuat hook yang rusak memblokir, bukan meloloskan. Gateway tidak menanyakan persetujuan, jadi perintah hook juga harus ada di `~/.hermes-atlas/shell-hooks-allowlist.json`. Cek dengan `HERMES_HOME=~/.hermes-atlas hermes hooks list` (harus "✓ allowed") dan `python3 ~/.hermes-atlas/agent-hooks/only-atlas.py --self-check`.
 
 ## `~/.hermes-atlas/.env`
 
@@ -61,6 +72,16 @@ Di `.env` ATLAS:
 HERMES_URL=http://127.0.0.1:8642
 HERMES_API_KEY=<sama dengan API_SERVER_KEY>
 ```
+
+**ATLAS di Docker.** Di dalam container, `127.0.0.1` adalah container itu sendiri, jadi `docker-compose.yml` menimpa `HERMES_URL` menjadi `http://host.docker.internal:8642` (bisa diganti lewat `HERMES_DOCKER_URL`). Hermes di host harus mendengar di IP bridge Docker, bukan hanya di loopback dan bukan `0.0.0.0` (yang membuka port ke jaringan):
+
+```bash
+ip -4 addr show docker0 | grep -oP 'inet \K[\d.]+'   # biasanya 172.17.0.1
+# lalu di ~/.hermes-atlas/.env:
+API_SERVER_HOST=172.17.0.1
+```
+
+Cek dari container: `docker compose exec atlas wget -qO- http://host.docker.internal:8642/health`. Bila firewall host memblokir lalu lintas dari bridge Docker, izinkan port 8642 dari subnet itu saja.
 
 ## Jalankan
 
