@@ -45,9 +45,9 @@ Tidak ada tes UI atau E2E, dan pemeriksaan ini tidak memakai login. Karena itu, 
 
 | Kondisi | Respons | Rujukan |
 |---|---|---|
-| Body rusak, akun tak dikenal, atau sandi salah | 401 `Nama pengguna atau kata sandi salah.` | `:11` |
+| Body rusak, akun tak dikenal, atau sandi salah | 401 `Nama pengguna atau kata sandi salah, atau akun belum disetujui.` (juga untuk akun pending/nonaktif) | `:11` |
 | Rate limit | 429 `Terlalu banyak percobaan. Coba lagi nanti.` | — |
-| Akun pending atau nonaktif | 403 `Akun belum dapat masuk. Menunggu persetujuan atau tidak aktif.` | — |
+| Akun pending atau nonaktif | 401, pesan sama dengan sandi salah; alasan asli hanya di log audit | — |
 | Secret sesi belum diset | 500 `Sesi belum dikonfigurasi.` | — |
 | Gagal jaringan (klien) | `Jaringan bermasalah. Coba lagi.` | — |
 | Galat lain (klien) | `Masuk gagal.` | — |
@@ -58,7 +58,7 @@ Tidak ada tes UI atau E2E, dan pemeriksaan ini tidak memakai login. Karena itu, 
   - Form tetap tampil untuk pengguna yang sudah login.
   - Fallback `home` di klien adalah `/operator` (`:47`), bukan home sesuai peran, bila respons tidak membawa `home`.
   - `/peta/multiview` tanpa sesi kembali ke `/peta` (runtime).
-  - Pesan 403 untuk akun pending membedakan "akun ada dan sandi benar" dari "salah". Ini disengaja, tetapi tetap memberi informasi.
+  - Akun pending/nonaktif mendapat jawaban yang sama dengan sandi salah (401), supaya login tidak membocorkan akun mana yang ada.
 - **Bukti**:
   - test: `login/route.test.ts`, 7 tes (cookie httpOnly, pesan yang sama, home tiap peran, akun nonaktif/pending, rate limit); `rbac.integration.test.ts:108-124`; `access.test.ts` (`acceptedNext`).
   - runtime: pengalihan tanpa sesi berikut `next`.

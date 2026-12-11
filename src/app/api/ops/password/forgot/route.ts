@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { emailError } from "@/lib/ops/access";
 import { requestIp, writeAudit } from "@/lib/ops/audit";
 import { opsDb } from "@/lib/ops/db";
@@ -23,31 +23,36 @@ export async function POST(request: Request) {
   }
   const user = await opsDb().user.findUnique({ where: { email } });
   if (!user || (user.accountStatus !== "ACTIVE" && user.accountStatus !== "PENDING")) {
-    await writeAudit({ action: "password_reset_request", result: user ? "not_active" : "unknown", targetId: user?.id, ip });
+    after(() => writeAudit({ action: "password_reset_request", result: user ? "not_active" : "unknown", targetId: user?.id, ip }));
     return NextResponse.json({ ok: true, message: PUBLIC_RESET_MESSAGE });
   }
+  // Mail and audit run after the reply, so every address answers in the same time (no timing oracle).
+  after(() => deliverReset(user.id, email, ip));
+  return NextResponse.json({ ok: true, message: PUBLIC_RESET_MESSAGE });
+}
+
+async function deliverReset(userId: string, email: string, ip: string) {
   const origin = resetOrigin();
   if (!origin || !smtpConfigured()) {
     await writeAudit({
       action: "password_reset_request",
       result: smtpConfigured() ? "no_origin" : "unconfigured",
-      targetId: user.id,
+      targetId: userId,
       ip,
     });
-    return NextResponse.json({ ok: true, message: PUBLIC_RESET_MESSAGE });
+    return;
   }
   const { token, tokenHash } = newResetToken();
   const link = `${origin}/atur-sandi?token=${encodeURIComponent(token)}`;
   const message = resetMessage(link);
   const sent = await sendAuthMail({ to: email, subject: message.subject, text: message.text });
   if (!sent.ok) {
-    await writeAudit({ action: "password_reset_request", result: "mail_failed", targetId: user.id, ip, detail: sent.error });
-    return NextResponse.json({ ok: true, message: PUBLIC_RESET_MESSAGE });
+    await writeAudit({ action: "password_reset_request", result: "mail_failed", targetId: userId, ip, detail: sent.error });
+    return;
   }
-  await opsDb().passwordReset.deleteMany({ where: { userId: user.id, usedAt: null } });
+  await opsDb().passwordReset.deleteMany({ where: { userId, usedAt: null } });
   await opsDb().passwordReset.create({
-    data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + RESET_TTL_MS) },
+    data: { userId, tokenHash, expiresAt: new Date(Date.now() + RESET_TTL_MS) },
   });
-  await writeAudit({ action: "password_reset_request", result: "sent", targetId: user.id, ip });
-  return NextResponse.json({ ok: true, message: PUBLIC_RESET_MESSAGE });
+  await writeAudit({ action: "password_reset_request", result: "sent", targetId: userId, ip });
 }

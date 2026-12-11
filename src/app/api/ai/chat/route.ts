@@ -3,7 +3,7 @@ import { currentUser } from "@/lib/ops/current-user";
 import { isRateLimited } from "@/lib/ssrf-guard";
 import { situationWhere } from "@/lib/ops/access";
 import { opsDb } from "@/lib/ops/db";
-import { chatReply, chatSystem, parseChatMessages } from "@/lib/ai-chat";
+import { CHAT_SYSTEM, chatData, chatReply, parseChatMessages } from "@/lib/ai-chat";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -27,14 +27,14 @@ export async function POST(request: Request) {
     include: { kotamaops: true },
     orderBy: { kotamaops: { code: "asc" } },
   });
-  const system = chatSystem(rows.map((r) => ({ ...r.kotamaops, ...r })));
+  const data = chatData(rows.map((r) => ({ ...r.kotamaops, ...r })));
 
   let res: Response;
   try {
     res = await fetch(`${base}/v1/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: "hermes-agent", messages: [{ role: "system", content: system }, ...messages] }),
+      body: JSON.stringify({ model: "hermes-agent", messages: [{ role: "system", content: CHAT_SYSTEM }, { role: "user", content: data }, ...messages] }),
       signal: AbortSignal.timeout(110_000),
       cache: "no-store",
     });

@@ -11,9 +11,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    /* Only the basemap hosts and paths: every distinct URL becomes an entry in
-       the year-long fetch cache, so an open *.cartocdn.com rule let a caller
-       fill the disk with arbitrary keys. */
+    // Only the basemap hosts and paths, so the route cannot be used as an open proxy.
     const targetUrl = new URL(url);
     if (!isCartoTileUrl(targetUrl)) {
       return NextResponse.json({ error: 'Forbidden domain' }, { status: 403 });
@@ -25,10 +23,8 @@ export async function GET(request: NextRequest) {
         // CARTO's basemap CDN 403s unknown User-Agents; it serves browser traffic.
         'User-Agent': 'Mozilla/5.0',
       },
-      // Using Next.js fetch cache options to heavily cache tiles locally
-      next: {
-        revalidate: 31536000, // Cache for 1 year
-      }
+      // No Next fetch cache: every distinct URL became a year-long file on disk. Caching is the browser's and nginx's job.
+      cache: 'no-store',
     });
 
     if (!response.ok) {

@@ -121,7 +121,7 @@ export function cachedSource<T>(
       } catch (e) {
         if (!current()) return [];
         if (entry?.data.length) {
-          console.warn(`[ATLAS] ${key} refresh failed — serving ${entry.data.length} cached cameras`);
+          console.warn(`[ATLAS] ${key} refresh failed — serving ${entry.data.length} cached items`);
           // Retry sooner than a full TTL, but don't hammer the failing upstream.
           put(key, { data: entry.data, expiresAt: now + 60_000, inflight: null, fetchedAt: entry.fetchedAt, failedAt: entry.failedAt ?? Date.now() });
           return entry.data;

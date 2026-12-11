@@ -65,9 +65,11 @@ type Channel = Feed;
  * and NHK (404), France 24 (empty), Kyiv Independent (404 — its Telegram
  * channel is above), Jerusalem Post (items dated 2025).
  */
-const WIRE_FEEDS: (Feed & { url: string })[] = [
+const WIRE_FEEDS: (Feed & { url: string; userAgent?: string })[] = [
   { handle: 'bbc',        url: 'https://feeds.bbci.co.uk/news/world/rss.xml',        name: 'BBC World',        lean: 'British public broadcaster',   bloc: 'western' },
-  { handle: 'guardian',   url: 'https://www.theguardian.com/world/rss',              name: 'The Guardian',     lean: 'British newsroom',             bloc: 'western' },
+  { handle: 'guardian',   url: 'https://www.theguardian.com/world/rss',              name: 'The Guardian',     lean: 'British newsroom',             bloc: 'western',
+    // The Guardian answers 403 to the spoofed Chrome UA but 200 to an honest client.
+    userAgent: 'ATLAS-news-reader/1.0' },
   { handle: 'aljazeera',  url: 'https://www.aljazeera.com/xml/rss/all.xml',          name: 'Al Jazeera',       lean: 'Qatari broadcaster',           bloc: 'regional' },
   { handle: 'tass',       url: 'https://tass.com/rss/v2.xml',                        name: 'TASS',             lean: 'Russian state agency',         bloc: 'russian' },
   { handle: 'anadolu',    url: 'https://www.aa.com.tr/en/rss/default?cat=world',     name: 'Anadolu Agency',   lean: 'Turkish state agency',         bloc: 'regional' },
@@ -214,7 +216,7 @@ const wireFeeds = WIRE_FEEDS.map(feed => ({
   load: cachedSource<TelegramPost>(`wire:${feed.handle}`, async () => {
     const res = await fetch(feed.url, {
       signal: AbortSignal.timeout(8000),
-      headers: { 'User-Agent': BROWSER_UA, Accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.8' },
+      headers: { 'User-Agent': feed.userAgent ?? BROWSER_UA, Accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.8' },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const items = parseRSSItems(await res.text(), feed.name).slice(0, ITEMS_PER_WIRE);

@@ -1006,7 +1006,8 @@ export async function GET(request: Request) {
     if (region === 'all') {
       regionsToFetch = Object.keys(REGION_FETCHERS);
     } else if (region) {
-      regionsToFetch = region.split(',').filter(r => r in REGION_FETCHERS);
+      // Deduplicated: repeating a name used to multiply the response. hasOwn keeps out 'constructor' and friends.
+      regionsToFetch = [...new Set(region.split(','))].filter(r => Object.hasOwn(REGION_FETCHERS, r));
     } else if (lat !== 0 || lng !== 0) {
       regionsToFetch = getRegionsForBounds(lat, lng, radius);
     } else {

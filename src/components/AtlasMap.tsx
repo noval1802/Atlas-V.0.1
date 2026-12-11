@@ -170,6 +170,14 @@ interface AlertPinFeature {
   properties: AlertPinProps;
 }
 
+let signingIn = false;
+/** Once per page: back to the sign-in page, returning here (layers included) afterwards. */
+function sendToLogin() {
+  if (signingIn) return;
+  signingIn = true;
+  window.location.href = `/masuk?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+}
+
 function AtlasMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightClick, onViewStateChange, onReady, flyToLocation, alertPinIds = null, projection = 'globe', terrainEnabled = false, terrainRetry = 0, terrainFocus = 0, onTerrainStatusChange, mapStyle = 'dark', demoMode = false, theme = 'core', drawnPolygons = [], arcgisLayers = [], drawMode = null, onDrawComplete, onDrawProgress, onDrawCancel, drawCommand = null, onMapCenter, route = null, userLocation = null, followUser = false, onFollowInterrupt, navigating = false, tileProxy = null }: AtlasMapProps) {
   const tileProxyRef = useRef(tileProxy);
   /* The logo resolver lives in the map-init effect; it reads the latest Kotamaops from here. */
@@ -347,6 +355,11 @@ function AtlasMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       }
     }
     if (!map) return;
+
+    // A session that ends while the map is open turns every tile into a 401, dozens per pan: sign in again instead.
+    map.on('error', (event) => {
+      if ((event.error as { status?: number } | undefined)?.status === 401) sendToLogin();
+    });
 
     map.on('load', () => {
       mapRef.current = map;

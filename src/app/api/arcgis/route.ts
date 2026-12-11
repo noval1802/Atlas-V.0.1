@@ -1,6 +1,17 @@
 import { isIP } from 'node:net';
 import { NextRequest, NextResponse } from 'next/server';
 import { safeFetch, isRateLimited, getClientIp } from '@/lib/ssrf-guard';
+import { readCapped } from '@/lib/read-capped';
+
+// The service URL is the caller's choice, so its replies are read under a byte cap (gzip bombs included).
+const MAX_INFO_BYTES = 2 * 1024 * 1024;
+const MAX_QUERY_BYTES = 32 * 1024 * 1024;
+
+/** Parsed JSON body, or null when it is missing or larger than `max`. */
+async function cappedJson<T>(res: Response, max: number): Promise<T | null> {
+  const text = res.body ? await readCapped(res.body, max) : null;
+  return text === null ? null : (JSON.parse(text) as T);
+}
 import { cachedSource } from '@/lib/sourceCache';
 
 /**
@@ -138,7 +149,8 @@ async function discoverLayer(root: URL): Promise<Discovered> {
       const res = await safeFetch(probe.toString(), { signal: AbortSignal.timeout(15000) });
       if (!res.ok) return [{ error: `Service description unavailable (${res.status})`, status: 502 }];
 
-      const body = (await res.json()) as ServiceInfo;
+      const body = await cappedJson<ServiceInfo>(res, MAX_INFO_BYTES);
+      if (!body) return [{ error: 'Service description too large', status: 502 }];
 
       /* Say what the service said. Some catalogue entries are subscription
          content and answer "Token Required for subscription content"; that is
@@ -323,7 +335,10 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      const geojson = await res.json() as { error?: { message?: string } };
+      const geojson = await cappedJson<{ error?: { message?: string } }>(res, MAX_QUERY_BYTES);
+      if (!geojson) {
+        return NextResponse.json({ error: 'Feature Service response too large' }, { status: 502 });
+      }
 
       if (geojson.error) {
         return NextResponse.json(

@@ -91,14 +91,18 @@ describe("POST /api/ops/login", () => {
   it("does not sign in a disabled account", async () => {
     state.users.push({ id: "off-1", username: "nonaktif", passwordHash: "scrypt$asli$hash", role: "ANALYST", active: false, accountStatus: "DISABLED", sessionVersion: 0 });
     const response = await login({ username: "nonaktif", password: "kata-sandi-benar" });
-    expect(response.status).toBe(403);
+    // Same answer as a wrong password, so the status cannot reveal that the account exists.
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual(await (await login({ username: "nonaktif", password: "salah" })).json());
     expect(response.headers.get("set-cookie")).toBeNull();
   });
 
   it("does not sign in a pending account", async () => {
     state.users.push({ id: "new-1", username: "budi.ops", passwordHash: "scrypt$asli$hash", role: "ANALYST", active: false, accountStatus: "PENDING", sessionVersion: 0 });
     const response = await login({ username: "budi.ops", password: "kata-sandi-benar" });
-    expect(response.status).toBe(403);
+    // Same answer as a wrong password, so the status cannot reveal that the account exists.
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual(await (await login({ username: "budi.ops", password: "salah" })).json());
     expect(response.headers.get("set-cookie")).toBeNull();
   });
 

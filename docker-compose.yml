@@ -31,6 +31,8 @@ services:
       PORT: "3000"
       HOSTNAME: 0.0.0.0
       DATABASE_URL: *database-url
+      # Hermes runs on the host; 127.0.0.1 from .env would mean this container. See docs/hermes-setup.md.
+      HERMES_URL: ${HERMES_DOCKER_URL:-http://host.docker.internal:8642}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     # Camera catalogue and place-name cache, so a restart or redeploy does not start cold.

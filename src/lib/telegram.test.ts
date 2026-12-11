@@ -160,6 +160,17 @@ describe('splitHeadline', () => {
 });
 
 describe('stripSignOff', () => {
+  it('drops a link-menu footer', () => {
+    expect(stripSignOff('Strikes hit the depot\nVK | RuTube | OK | Zen')).toBe('Strikes hit the depot');
+  });
+
+  it('checks a hostile pipe footer in linear time', () => {
+    const footer = Array(200).fill('a').join(' | ') + ' 1';
+    const started = performance.now();
+    expect(stripSignOff(`Strikes hit the depot\n${footer}`)).toContain(footer);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
   it('drops the handles, menus and separators channels append', () => {
     expect(stripSignOff('Strikes hit the depot\n➖➖➖➖➖➖➖➖\n@BellumActaNews')).toBe('Strikes hit the depot');
     // Bellum Acta's real footer: an advertisement between two rules, then the handle.

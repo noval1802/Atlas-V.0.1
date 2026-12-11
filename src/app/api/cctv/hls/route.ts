@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { safeFetch } from '@/lib/ssrf-guard';
 import { mediaHeaders } from '@/lib/media-proxy';
+import { readCapped } from '@/lib/read-capped';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,23 +29,6 @@ function isAllowed(url: URL): boolean {
 
 // Real playlists are a few KB; the cap stops a hostile upstream from filling memory.
 const MAX_PLAYLIST_BYTES = 1024 * 1024;
-
-export async function readCapped(body: ReadableStream<Uint8Array>, max: number): Promise<string | null> {
-  const reader = body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks).toString('utf8');
-}
 
 const proxied = (absolute: string) => `/api/cctv/hls?u=${encodeURIComponent(absolute)}`;
 

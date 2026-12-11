@@ -146,10 +146,14 @@ function tidyLine(line: string): { text: string; breaking: boolean } {
 const SIGN_OFF = [
   /^@\w+(?:\s*[|•·].*)?$/u, //                 "@BellumActaNews", "@DDGeopolitics | Socials | Donate"
   /^@\w+\s+[—–-]\s+.{0,80}$/u, //             "@rybar_africa — where politics is hotter…" (network promo)
-  /^[\p{L} ]{1,20}(?:\s*\|\s*[\p{L} ]{1,20}){2,}$/u, // "VK | RuTube | OK | Zen"
   /^(?:support us|subscribe|donate|join us|follow us|original msg)\b.{0,30}$/iu,
   /^(?:#[\p{L}\p{N}_]+\s*)+$/u, //            "#NATO #Russia #USA #Ukraine"
 ];
+// "VK | RuTube | OK | Zen". Checked per part: the single regex for this backtracked exponentially on "a | a | … 1".
+const isLinkMenu = (line: string) => {
+  const parts = line.split('|');
+  return parts.length >= 3 && parts.every(part => /^ ?[\p{L} ]{1,20} ?$/u.test(part) && /\p{L}/u.test(part));
+};
 // A rule of dashes or emoji ("➖➖➖➖", "———") that channels put above a footer.
 const isRule = (line: string) => line.trim().length >= 3 && !/[\p{L}\p{N}]/u.test(line);
 
@@ -172,7 +176,7 @@ export function stripSignOff(text: string): string {
   while (lines.length > 1) {
     const last = lines[lines.length - 1].normalize('NFKC').replace(PICTOGRAPHS, ' ').replace(/\s+/g, ' ').trim();
     const bare = last.replace(/^[^\p{L}\p{N}@#]+/u, '');
-    if (!/[\p{L}\p{N}]/u.test(last) || SIGN_OFF.some(rx => rx.test(bare))) lines.pop();
+    if (!/[\p{L}\p{N}]/u.test(last) || SIGN_OFF.some(rx => rx.test(bare)) || isLinkMenu(bare)) lines.pop();
     else break;
   }
   return lines.join('\n').trim();

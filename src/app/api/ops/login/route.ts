@@ -8,7 +8,8 @@ import { REMEMBER_MS, SESSION_MS, issueSession, sessionCookie, sessionSecret } f
 
 export const dynamic = "force-dynamic";
 
-const INVALID = "Nama pengguna atau kata sandi salah.";
+// One answer for every refusal, so login cannot tell a pending or disabled account from a wrong guess.
+const INVALID = "Nama pengguna atau kata sandi salah, atau akun belum disetujui.";
 const WINDOW_MS = 15 * 60 * 1000;
 const KNOWN_ADDRESS_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
   }
   if (!user.active || user.accountStatus !== "ACTIVE") {
     await writeAudit({ action: "login_failure", result: "inactive", actorId: user.id, targetId: user.id, ip, detail: user.accountStatus });
-    return NextResponse.json({ error: "Akun belum dapat masuk. Menunggu persetujuan atau tidak aktif." }, { status: 403 });
+    return NextResponse.json({ error: INVALID }, { status: 401 });
   }
   refund(ipKey);
   refund(pairKey);

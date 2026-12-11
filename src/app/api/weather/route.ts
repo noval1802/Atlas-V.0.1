@@ -145,6 +145,19 @@ export async function GET() {
    warnings vanished from the panel with no sign anything was wrong. */
 let lastBmkg: WeatherEvent[] = [];
 
+/* Same for NASA EONET and GDACS, whose items carry no expiry: a timed-out
+   download (common for the large GDACS feed) dropped every global disaster
+   from the panel. The last good list is served for up to an hour. */
+const FALLBACK_MAX_AGE_MS = 60 * 60_000;
+const lastGood: Record<'eonet' | 'gdacs', { events: WeatherEvent[]; at: number }> = {
+  eonet: { events: [], at: 0 },
+  gdacs: { events: [], at: 0 },
+};
+function fallback(provider: 'eonet' | 'gdacs'): WeatherEvent[] {
+  const last = lastGood[provider];
+  return Date.now() - last.at < FALLBACK_MAX_AGE_MS ? last.events : [];
+}
+
 async function collectEvents(): Promise<WeatherEvent[]> {
   {
     const [eonetRes, bmkgRes, gdacsRes] = await Promise.allSettled([
@@ -160,11 +173,14 @@ async function collectEvents(): Promise<WeatherEvent[]> {
     const events: WeatherEvent[] = [];
     let providerSucceeded = false;
     let bmkgOk = false;
+    let eonetOk = false;
+    let gdacsOk = false;
 
     if (eonetRes.status === 'fulfilled' && eonetRes.value.ok) {
       try {
         const data = (await eonetRes.value.json()) as EonetResponse;
         providerSucceeded = true;
+        eonetOk = true;
 
         for (const event of data.events || []) {
           const geom = event.geometry && event.geometry.length > 0 ? event.geometry[event.geometry.length - 1] : null;
@@ -212,9 +228,11 @@ async function collectEvents(): Promise<WeatherEvent[]> {
           });
         }
       } catch (error) {
-        console.error('NASA EONET normalization error:', error);
+        console.error('NASA EONET normalization error:', error instanceof Error ? error.message : error);
       }
     }
+    if (eonetOk) lastGood.eonet = { events: events.filter(event => event.provider === 'NASA EONET'), at: Date.now() };
+    else events.push(...fallback('eonet'));
 
     if (bmkgRes.status === 'fulfilled' && bmkgRes.value.ok) {
       try {
@@ -260,12 +278,16 @@ async function collectEvents(): Promise<WeatherEvent[]> {
     if (gdacsRes.status === 'fulfilled' && gdacsRes.value.ok) {
       try {
         const xml = await gdacsRes.value.text();
-        events.push(...parseGdacsRss(xml));
+        const gdacs = parseGdacsRss(xml);
+        events.push(...gdacs);
+        lastGood.gdacs = { events: gdacs, at: Date.now() };
         providerSucceeded = true;
+        gdacsOk = true;
       } catch (error) {
-        console.error('GDACS normalization error:', error);
+        console.error('GDACS normalization error:', error instanceof Error ? error.message : error);
       }
     }
+    if (!gdacsOk) events.push(...fallback('gdacs'));
 
     /* Every provider failed: throw rather than return nothing, so the cache
        serves the last good warnings instead of an empty panel. */

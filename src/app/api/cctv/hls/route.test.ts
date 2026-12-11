@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readCapped } from './route';
+import { readCapped } from '@/lib/read-capped';
 
 const stream = (text: string) => new Response(text).body!;
 

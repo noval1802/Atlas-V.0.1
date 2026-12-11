@@ -72,11 +72,15 @@ docker compose exec atlas-cache nginx -s reload
   ```bash
   docker compose run --rm -e BACKUP_ONCE=1 atlas-backup
   ```
-- **Restore** (menghapus isi database tujuan). Uji dulu ke database percobaan:
+- **Restore** (menghapus isi database tujuan). Uji dulu ke database percobaan. Hentikan aplikasi dulu supaya tidak memegang lock; restore berjalan dalam satu transaksi, jadi kalau gagal database kembali ke isi lamanya:
   ```bash
+  docker compose stop atlas
   docker compose run --rm --entrypoint sh atlas-backup /ops/restore.sh \
     /backups/atlas-<waktu>.dump \
     "postgresql://atlas:<password>@atlas-postgres:5432/atlas_ops"
+  ```
+  ```bash
+  docker compose start atlas
   ```
 
 ## Build lokal vs build distribusi

@@ -67,6 +67,14 @@ describe('CCTV partial responses', () => {
     expect(body.pendingRegions.length).toBeGreaterThan(20);
   });
 
+  it('counts a repeated region once and ignores inherited keys', async () => {
+    vi.mocked(stealthFetch).mockResolvedValue(Response.json([
+      { id: 'JamCams_1', lat: 51.5, lon: -0.1, commonName: 'London' },
+    ]));
+    const body = await (await GET(new Request('http://localhost/api/cctv?region=uk,uk,uk,constructor,__proto__'))).json();
+    expect(body.total).toBe(1);
+  });
+
   it('serves an already-cached region without going upstream again', async () => {
     vi.mocked(stealthFetch).mockResolvedValue(Response.json([
       { id: 'JamCams_1', lat: 51.5, lon: -0.1, commonName: 'London' },

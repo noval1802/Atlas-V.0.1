@@ -44,7 +44,7 @@ describe("POST /api/ai/chat via Hermes", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("sends the key and a system prompt carrying the situation data first, and returns the reply", async () => {
+  it("sends the key, fixed instructions, then the situation data as a quoted user message, and returns the reply", async () => {
     const fetchSpy = vi.fn(async () => Response.json({ choices: [{ message: { content: " Siap. " }, finish_reason: "stop" }] }));
     vi.stubGlobal("fetch", fetchSpy);
     const res = await ask();
@@ -52,9 +52,11 @@ describe("POST /api/ai/chat via Hermes", () => {
     const [url, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("http://127.0.0.1:8642/v1/chat/completions");
     expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${"k".repeat(32)}`);
-    const [system, user] = JSON.parse(init.body as string).messages;
+    const [system, data, user] = JSON.parse(init.body as string).messages;
     expect(system.role).toBe("system");
-    expect(system.content).toContain("KODAM-JAYA | Kodam Jaya | AD | Jakarta | Jakarta Timur | SIAGA | 120 | 40 | 3 | banjir surut |");
+    expect(system.content).not.toContain("KODAM-JAYA");
+    expect(data.role).toBe("user");
+    expect(data.content).toContain("KODAM-JAYA | Kodam Jaya | AD | Jakarta | Jakarta Timur | SIAGA | 120 | 40 | 3 | banjir surut |");
     expect(user).toEqual({ role: "user", content: "halo" });
     expect(state.where).toEqual({});
   });
